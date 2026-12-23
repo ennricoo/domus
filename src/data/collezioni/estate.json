@@ -1,0 +1,53 @@
+{
+  "id": "estate",
+  "nome": "Estate",
+  "ordine": 2,
+  "anno": 2026,
+  "titolo": "Estate, con il mare a tracolla",
+  "testo": "Conchiglie, onde e colori da portare in spiaggia, ma anche all'aperitivo.",
+  "animazione": "bolle",
+  "colori": { "fondo": "#ffe08f", "testo": "#662c26", "accento": "#f19301" },
+  "pezzi": [
+    {
+      "id": "conchiglia",
+      "nome": "Conchiglia",
+      "tipo": "Borsetta a tracolla",
+      "foto": "conchiglia",
+      "alt": "Borsetta rosa a forma di conchiglia con tracolla azzurra",
+      "descrizione": "Una conchiglia rosa con la spirale in rilievo e la tracolla azzurra. Da sola fa già vacanza.",
+      "materiali": [],
+      "prezzo": null
+    },
+    {
+      "id": "laguna",
+      "nome": "Laguna",
+      "tipo": "Borsetta con catena",
+      "foto": "laguna",
+      "alt": "Borsetta a ventaglio bianca e blu con catena azzurra e fiore",
+      "descrizione": "Bianco e blu mescolati come le onde, catena color acqua e un fiore appuntato sopra.",
+      "materiali": [],
+      "prezzo": null
+    },
+    {
+      "id": "duna",
+      "nome": "Triangle bag",
+      "tipo": "Borsa a spalla",
+      "foto": "duna",
+      "alt": "Borsa a spalla color panna con righe dorate",
+      "descrizione": "Panna con strisce dorate, come la sabbia alle sette di sera. Morbida, da tenere sulla spalla.",
+      "materiali": [],
+      "prezzo": null,
+      "fotoAI": true
+    },
+    {
+      "id": "panna",
+      "nome": "Panna",
+      "tipo": "Clutch",
+      "foto": "panna",
+      "alt": "Clutch color panna su fondo verde acqua",
+      "descrizione": "Color panna, punti grandi e regolari, manico nel bordo. Va con tutto quello che hai già nell'armadio.",
+      "materiali": ["lycra"],
+      "prezzo": null
+    }
+  ]
+}

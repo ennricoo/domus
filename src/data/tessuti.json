@@ -1,0 +1,399 @@
+[
+  {
+    "id": "lycra",
+    "nome": "Lycra",
+    "foto": "lycra",
+    "tipo": "tessuto",
+    "origine": "sintetica",
+    "stagioni": [
+      "primavera",
+      "estate",
+      "autunno",
+      "inverno"
+    ],
+    "inBreve": "Liscia ed elastica. Si tira e torna al suo posto.",
+    "descrizione": "È il nome con cui tutti chiamano l’elastan, una fibra che si mescola ad altre per renderle elastiche. Lavorata a strisce, scivola bene sull’uncinetto e fa punti lisci e regolari.",
+    "voti": {
+      "morbidezza": 4,
+      "calore": 2,
+      "resistenza": 4
+    },
+    "perfettoPer": "Zainetti, clutch e borse da usare tutti i giorni",
+    "cura": "A mano in acqua fredda, senza ammorbidente. Asciugare in piano, lontano da ferro e asciugatrice.",
+    "curiosita": "La fibra elastan può allungarsi fino a circa cinque volte e poi tornare com’era."
+  },
+  {
+    "id": "cordino-piatto",
+    "nome": "Cordino piatto",
+    "foto": "cordino-piatto",
+    "fotoAI": true,
+    "tipo": "filato",
+    "stagioni": [
+      "primavera",
+      "estate",
+      "autunno",
+      "inverno"
+    ],
+    "inBreve": "Un nastrino intrecciato che si sdraia sul lavoro.",
+    "descrizione": "È un cordino schiacciato, più largo che alto. I punti vengono compatti e in rilievo, e la borsa prende una forma decisa.",
+    "voti": {
+      "morbidezza": 2,
+      "calore": 2,
+      "resistenza": 5
+    },
+    "perfettoPer": "Clutch e borse che devono stare in forma",
+    "cura": "A mano in acqua fredda, poi in piano ad asciugare.",
+    "curiosita": "Essendo piatto si piega a ogni punto: per questo la superficie sembra fatta di piccole squame."
+  },
+  {
+    "id": "fettuccia",
+    "nome": "Fettuccia",
+    "tipo": "filato",
+    "origine": "mista",
+    "stagioni": [
+      "primavera",
+      "estate",
+      "autunno",
+      "inverno"
+    ],
+    "inBreve": "Strisce di jersey, grosse ed elastiche. Il filo delle borse cicciotte.",
+    "descrizione": "È una striscia di maglina arrotolata su se stessa, spesso ricavata dagli avanzi delle fabbriche di abbigliamento. Si lavora con uncinetti grandi, di solito dall'8 al 12, e in poche ore la borsa prende forma.",
+    "voti": {
+      "morbidezza": 4,
+      "calore": 2,
+      "resistenza": 5
+    },
+    "perfettoPer": "Borse strutturate, zainetti, cestini",
+    "cura": "A mano in acqua fredda. Asciugare in piano, perché bagnata pesa e si allunga.",
+    "curiosita": "Nascendo da scarti, lo stesso colore può non tornare mai più uguale."
+  },
+  {
+    "id": "cotone",
+    "nome": "Cotone",
+    "tipo": "filato",
+    "origine": "vegetale",
+    "stagioni": [
+      "primavera",
+      "estate"
+    ],
+    "inBreve": "Fresco, preciso, instancabile. Ogni punto si vede bene.",
+    "descrizione": "Viene dalla soffice capsula che protegge i semi della pianta. Non è elastico, quindi i punti restano nitidi e i disegni si leggono chiaramente. Se è mercerizzato diventa più lucido e brillante.",
+    "voti": {
+      "morbidezza": 4,
+      "calore": 2,
+      "resistenza": 4
+    },
+    "perfettoPer": "Decorazioni, borsette estive, pupazzetti",
+    "cura": "In lavatrice a 30 o 40 gradi, controllando l'etichetta.",
+    "curiosita": "Da bagnato è più resistente che da asciutto."
+  },
+  {
+    "id": "lana",
+    "nome": "Lana",
+    "tipo": "filato",
+    "origine": "animale",
+    "stagioni": [
+      "autunno",
+      "inverno"
+    ],
+    "inBreve": "Il maglione della nonna in forma di filo.",
+    "descrizione": "La fibra è arricciata e trattiene l'aria: per questo scalda. È elastica, perdona gli errori e torna in forma dopo essere stata tirata.",
+    "voti": {
+      "morbidezza": 4,
+      "calore": 5,
+      "resistenza": 3
+    },
+    "perfettoPer": "Cappelli, sciarpe, borse da infeltrire",
+    "cura": "A mano in acqua fredda, senza strofinare. Caldo e sfregamento la infeltriscono.",
+    "curiosita": "Può assorbire circa un terzo del suo peso in umidità prima di sembrare bagnata."
+  },
+  {
+    "id": "alpaca",
+    "nome": "Alpaca",
+    "tipo": "filato",
+    "origine": "animale",
+    "stagioni": [
+      "autunno",
+      "inverno"
+    ],
+    "inBreve": "Morbida e calda, con un muso simpatico all'origine.",
+    "descrizione": "Arriva dalle Ande. È più liscia della lana di pecora e quasi priva di lanolina. Cade morbida, ma ha poca elasticità: meglio per cose che scendono che per cose che stringono.",
+    "voti": {
+      "morbidezza": 5,
+      "calore": 5,
+      "resistenza": 3
+    },
+    "perfettoPer": "Scialli, sciarpe, guanti",
+    "cura": "A mano in acqua fredda, asciugare in piano.",
+    "curiosita": "In natura esiste in una ventina di colori, dal bianco al nero."
+  },
+  {
+    "id": "mohair",
+    "nome": "Mohair",
+    "tipo": "filato",
+    "origine": "animale",
+    "stagioni": [
+      "autunno",
+      "inverno"
+    ],
+    "inBreve": "Una nuvola che si lavora all'uncinetto.",
+    "descrizione": "Peli lunghi e lucidi attorno a un'anima sottile. L'effetto è vaporoso e leggerissimo. Disfare un errore, però, richiede molta pazienza.",
+    "voti": {
+      "morbidezza": 5,
+      "calore": 5,
+      "resistenza": 3
+    },
+    "perfettoPer": "Scialli leggeri, bordi soffici, colletti",
+    "cura": "A mano, delicatamente. Da asciutto si può spazzolare piano.",
+    "curiosita": "Viene dalla capra d'Angora. L'angora, invece, viene dal coniglio."
+  },
+  {
+    "id": "lino",
+    "nome": "Lino",
+    "tipo": "filato",
+    "origine": "vegetale",
+    "stagioni": [
+      "primavera",
+      "estate"
+    ],
+    "inBreve": "Rigido all'inizio, poi ci si innamora.",
+    "descrizione": "Si ricava dallo stelo della pianta. È fresco e assorbe bene. Appena lavorato sembra duro, ma a ogni lavaggio diventa più morbido.",
+    "voti": {
+      "morbidezza": 2,
+      "calore": 1,
+      "resistenza": 5
+    },
+    "perfettoPer": "Borse a rete, sottobicchieri, top estivi",
+    "cura": "In lavatrice a 30 o 40 gradi. Le pieghe fanno parte del carattere.",
+    "curiosita": "È una delle fibre tessili più antiche: gli Egizi ci avvolgevano le mummie."
+  },
+  {
+    "id": "rafia",
+    "nome": "Rafia",
+    "tipo": "filato",
+    "origine": "vegetale",
+    "stagioni": [
+      "primavera",
+      "estate"
+    ],
+    "inBreve": "Profuma di vacanza anche in città.",
+    "descrizione": "Sono strisce ricavate dalle foglie di una palma. È leggera e tiene bene la forma. In commercio si trova spesso anche una versione in carta o viscosa, più regolare da lavorare.",
+    "voti": {
+      "morbidezza": 2,
+      "calore": 1,
+      "resistenza": 4
+    },
+    "perfettoPer": "Borse da spiaggia, cappelli, pochette",
+    "cura": "Solo un panno umido. Niente ammollo.",
+    "curiosita": "Le palme di rafia hanno foglie tra le più lunghe del mondo, anche oltre i 20 metri."
+  },
+  {
+    "id": "juta",
+    "nome": "Juta",
+    "tipo": "filato",
+    "origine": "vegetale",
+    "stagioni": [
+      "primavera",
+      "estate",
+      "autunno"
+    ],
+    "inBreve": "Ruvida fuori, generosa dentro.",
+    "descrizione": "Una fibra robusta e rustica, la stessa dei sacchi di caffè. Punge un po' le dita di chi la lavora, ma regge pesi e fa subito casa di campagna.",
+    "voti": {
+      "morbidezza": 1,
+      "calore": 2,
+      "resistenza": 4
+    },
+    "perfettoPer": "Cestini, tappeti, borse della spesa",
+    "cura": "Spazzola asciutta o panno appena umido. L'acqua la indebolisce.",
+    "curiosita": "Per i suoi riflessi viene chiamata la fibra d'oro."
+  },
+  {
+    "id": "cordino",
+    "nome": "Cordino",
+    "tipo": "filato",
+    "origine": "sintetica",
+    "stagioni": [
+      "primavera",
+      "estate",
+      "autunno",
+      "inverno"
+    ],
+    "inBreve": "La borsa sta in piedi da sola.",
+    "descrizione": "Una cordicella intrecciata, di solito in poliestere e a volte con un'anima interna. Compatta e regolare, dà borse dalla forma decisa.",
+    "voti": {
+      "morbidezza": 2,
+      "calore": 2,
+      "resistenza": 5
+    },
+    "perfettoPer": "Borse rigide, tracolle, manici",
+    "cura": "A mano in acqua fredda o tiepida. Asciuga in fretta.",
+    "curiosita": "I capi tagliati si possono sigillare con il calore, così non si sfilacciano."
+  },
+  {
+    "id": "lurex",
+    "nome": "Lurex",
+    "tipo": "filato",
+    "origine": "sintetica",
+    "stagioni": [
+      "autunno",
+      "inverno"
+    ],
+    "inBreve": "Il filo che si accende quando passa la luce.",
+    "descrizione": "Un filo dall'aspetto metallico, fatto con una pellicola sottile rivestita. Si usa da solo oppure insieme a un altro filato, per aggiungere riflessi.",
+    "voti": {
+      "morbidezza": 2,
+      "calore": 2,
+      "resistenza": 3
+    },
+    "perfettoPer": "Borsette da sera, bordi, dettagli",
+    "cura": "A mano in acqua fredda. Tenere lontano dal ferro caldo.",
+    "curiosita": "Lurex è un marchio registrato, diventato nella lingua di tutti i giorni il nome del filo luccicante."
+  },
+  {
+    "id": "ciniglia",
+    "nome": "Ciniglia",
+    "tipo": "filato",
+    "origine": "mista",
+    "stagioni": [
+      "autunno",
+      "inverno"
+    ],
+    "inBreve": "Impossibile non accarezzarla.",
+    "descrizione": "Tanti ciuffetti corti fissati a un filo centrale. Il risultato è vellutato e pieno. I punti si vedono poco, quindi si lavora contando con le dita.",
+    "voti": {
+      "morbidezza": 5,
+      "calore": 4,
+      "resistenza": 2
+    },
+    "perfettoPer": "Pupazzi, coperte, borsette coccolose",
+    "cura": "Delicato a freddo, in un sacchetto per il bucato.",
+    "curiosita": "In francese chenille vuol dire bruco. Guardandola si capisce perché."
+  },
+  {
+    "id": "acrilico",
+    "nome": "Acrilico",
+    "tipo": "filato",
+    "origine": "sintetica",
+    "stagioni": [
+      "autunno",
+      "inverno"
+    ],
+    "inBreve": "Tutti i colori del mondo, zero capricci.",
+    "descrizione": "Leggero, economico e disponibile in mille tinte. È un ottimo compagno per imparare. Con l'uso può fare qualche pallino.",
+    "voti": {
+      "morbidezza": 3,
+      "calore": 3,
+      "resistenza": 4
+    },
+    "perfettoPer": "Coperte colorate, giochi, primi esperimenti",
+    "cura": "In lavatrice a 30 gradi. Il ferro da stiro lo appiattisce.",
+    "curiosita": "Nasce a metà del Novecento come alternativa sintetica alla lana."
+  },
+  {
+    "id": "tela",
+    "nome": "Tela di cotone",
+    "tipo": "tessuto",
+    "origine": "vegetale",
+    "stagioni": [
+      "primavera",
+      "estate",
+      "autunno",
+      "inverno"
+    ],
+    "inBreve": "La fodera affidabile che non delude mai.",
+    "descrizione": "L'intreccio più semplice: un filo sopra, uno sotto. Stabile e facile da cucire, dentro una borsa impedisce alle chiavi di scappare tra i punti.",
+    "voti": {
+      "morbidezza": 3,
+      "calore": 2,
+      "resistenza": 5
+    },
+    "perfettoPer": "Fodere, taschine interne, shopper",
+    "cura": "In lavatrice. Meglio lavarla prima di cucirla, perché può restringersi.",
+    "curiosita": "Canvas, il nome inglese della tela robusta, ha la stessa radice di canapa."
+  },
+  {
+    "id": "raso",
+    "nome": "Raso",
+    "tipo": "tessuto",
+    "origine": "mista",
+    "stagioni": [
+      "primavera",
+      "estate",
+      "autunno",
+      "inverno"
+    ],
+    "inBreve": "Scivola, brilla, fa scena.",
+    "descrizione": "Ha una faccia liscia e lucente e una opaca. Non è una fibra ma un modo di intrecciare: può essere di seta, di cotone o di poliestere.",
+    "voti": {
+      "morbidezza": 5,
+      "calore": 2,
+      "resistenza": 2
+    },
+    "perfettoPer": "Fodere eleganti, fiocchi, nastri",
+    "cura": "A mano in acqua fredda. Attenzione a unghie e cerniere.",
+    "curiosita": "La parola inglese satin deriva dal nome arabo di un porto cinese, l'odierna Quanzhou."
+  },
+  {
+    "id": "velluto",
+    "nome": "Velluto",
+    "tipo": "tessuto",
+    "origine": "mista",
+    "stagioni": [
+      "autunno",
+      "inverno"
+    ],
+    "inBreve": "Cambia colore se lo accarezzi al contrario.",
+    "descrizione": "Migliaia di fili corti e dritti formano una superficie che assorbe la luce. Il verso del pelo conta: tutti i pezzi vanno tagliati nella stessa direzione.",
+    "voti": {
+      "morbidezza": 5,
+      "calore": 4,
+      "resistenza": 3
+    },
+    "perfettoPer": "Fodere importanti, manici, pochette da sera",
+    "cura": "Vapore dal rovescio, mai schiacciare con il ferro.",
+    "curiosita": "Spesso si tessono due teli uniti faccia a faccia, poi una lama li separa e nasce il pelo."
+  },
+  {
+    "id": "feltro",
+    "nome": "Feltro",
+    "tipo": "tessuto",
+    "origine": "animale",
+    "stagioni": [
+      "autunno",
+      "inverno"
+    ],
+    "inBreve": "Un tessuto senza tessitura.",
+    "descrizione": "Le fibre di lana si aggrappano tra loro con umidità, calore e sfregamento. Si taglia senza che si sfilacci, quindi non serve l'orlo.",
+    "voti": {
+      "morbidezza": 3,
+      "calore": 5,
+      "resistenza": 3
+    },
+    "perfettoPer": "Fondi rigidi, applicazioni, etichette",
+    "cura": "Spazzola morbida. Se si macchia, acqua fredda e poco sapone.",
+    "curiosita": "Se un maglione di lana si restringe in lavatrice, hai appena fatto del feltro."
+  },
+  {
+    "id": "denim",
+    "nome": "Denim",
+    "tipo": "tessuto",
+    "origine": "vegetale",
+    "stagioni": [
+      "primavera",
+      "estate",
+      "autunno",
+      "inverno"
+    ],
+    "inBreve": "Più lo usi, più diventa tuo.",
+    "descrizione": "Cotone robusto con le tipiche righe diagonali. I fili blu stanno sopra e quelli chiari sotto: per questo schiarisce proprio dove si consuma.",
+    "voti": {
+      "morbidezza": 2,
+      "calore": 3,
+      "resistenza": 5
+    },
+    "perfettoPer": "Fondi, tasche, manici rinforzati",
+    "cura": "A freddo e al rovescio, con colori simili.",
+    "curiosita": "Secondo la tradizione, denim viene da de Nîmes e jeans dal nome francese di Genova."
+  }
+]

@@ -1,0 +1,16 @@
+{
+  "pezzo": "estate/panna",
+  "foto": "panna",
+  "colori": [
+    { "nome": "panna", "hex": "#f7e2b6", "lana": "#ebdcc0" },
+    { "nome": "rosso ciliegia", "hex": "#d01c2e", "lana": "#9c3f40" },
+    { "nome": "rosa", "hex": "#f58fb6", "lana": "#d2a29b" },
+    { "nome": "giallo", "hex": "#ffc02b", "lana": "#cfa14e" },
+    { "nome": "arancio", "hex": "#f28a1a", "lana": "#bd7443" },
+    { "nome": "verde bosco", "hex": "#2f7a5b", "lana": "#5c7563" },
+    { "nome": "azzurro", "hex": "#6bb7e3", "lana": "#8ba6b5" },
+    { "nome": "lilla", "hex": "#b79be0", "lana": "#a497b4" },
+    { "nome": "marrone", "hex": "#8a4b32", "lana": "#7d5442" },
+    { "nome": "nero", "hex": "#3a3638", "lana": "#48433f" }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "id": "autunno",
+  "nome": "Autunno",
+  "ordine": 1,
+  "anno": 2026,
+  "titolo": "Autunno, tempo di foglie e borse morbide",
+  "testo": "Colori pieni, punti cicciotti e forme da stringere sottobraccio.",
+  "animazione": "foglie",
+  "colori": { "fondo": "#662c26", "testo": "#ffe9b8", "accento": "#ffb813" },
+  "pezzi": [
+    {
+      "id": "ciliegia",
+      "nome": "Ciliegia",
+      "tipo": "Zainetto",
+      "foto": "ciliegia",
+      "alt": "Zainetto rosso all'uncinetto con patta intrecciata e chiusura dorata",
+      "descrizione": "Rosso ciliegia, patta a intreccio e una chiusura dorata che fa clac. Si porta in spalla e lascia le mani libere.",
+      "materiali": ["lycra"],
+      "prezzo": null
+    },
+    {
+      "id": "aurora",
+      "nome": "Pouch bag",
+      "tipo": "Sacchetto con coulisse",
+      "foto": "aurora",
+      "alt": "Borsa a sacchetto con riflessi viola, verdi e oro, tenuta su una mano",
+      "descrizione": "Da lontano sembra nera. Poi la luce si muove e spuntano viola, verde e oro. Si chiude tirando i lacci.",
+      "materiali": [],
+      "prezzo": null
+    },
+    {
+      "id": "nodino",
+      "nome": "Nodo giapponese",
+      "tipo": "Borsa a nodo",
+      "foto": "nodino",
+      "alt": "Borsa a nodo color terracotta con maglie grosse",
+      "descrizione": "Un manico lungo, uno corto: infili il primo nel secondo e la borsa si chiude da sola. Niente zip, niente bottoni.",
+      "materiali": [],
+      "prezzo": null,
+      "fotoAI": true
+    },
+    {
+      "id": "bosco",
+      "nome": "Bosco",
+      "tipo": "Clutch",
+      "foto": "bosco",
+      "alt": "Clutch verde scuro all'uncinetto con manico integrato",
+      "descrizione": "Verde come il sottobosco, con il manico nascosto nel bordo. Si impugna e si esce.",
+      "materiali": ["cordino-piatto"],
+      "prezzo": null,
+      "fotoAI": true
+    }
+  ]
+}

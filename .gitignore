@@ -1,0 +1,29 @@
+# Si ricreano da soli con "npm install" e "npm run build"
+node_modules/
+dist/
+.vite/
+
+# Foto originali: pesanti, e quelle del telefono possono contenere la posizione GPS.
+# Online vanno solo quelle leggere in public/foto. Tienine una copia da parte!
+/foto-originali/
+
+# Password e chiavi, se un giorno serviranno
+.env
+.env.*
+!.env.example
+
+# Impostazioni dei programmi su questo computer
+.claude/
+.vscode/
+.idea/
+*.local
+
+# File temporanei
+*.log
+*.tmp
+*.bak
+
+# File creati da Windows e Mac
+Thumbs.db
+desktop.ini
+.DS_Store

@@ -1,0 +1,22 @@
+{
+  "id": "inverno",
+  "nome": "Accessori invernali",
+  "ordine": 3,
+  "anno": 2026,
+  "titolo": "Accessori invernali, piccoli e caldi",
+  "testo": "Per l'albero, per un pacchetto, per qualcuno a cui vuoi bene.",
+  "animazione": "neve",
+  "colori": { "fondo": "#f19301", "testo": "#4a1d18", "accento": "#fff3d6" },
+  "pezzi": [
+    {
+      "id": "pallina",
+      "nome": "Stella di Natale",
+      "tipo": "Pallina per l'albero",
+      "foto": "pallina",
+      "alt": "Pallina di Natale all'uncinetto verde, rossa e bianca con un fiore al centro",
+      "descrizione": "Un fiore panna e rosso su fondo verde. Se cade non si rompe: rimbalza. Gatti e bambini approvano.",
+      "materiali": [],
+      "prezzo": null
+    }
+  ]
+}
