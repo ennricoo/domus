@@ -2,6 +2,7 @@
 import { gomitolo, nuove, sito } from '../lib/dati'
 import { apriPrenota } from '../lib/prenota'
 import { pomponDa } from '../lib/movimento'
+import { livello } from '../lib/potenza'
 import Bordo from './Bordo.vue'
 </script>
 
@@ -22,7 +23,7 @@ import Bordo from './Bordo.vue'
         <RouterLink to="/tessuti">Enciclopedia dei tessuti</RouterLink>
         <a v-if="sito.instagram" :href="sito.instagram" target="_blank" rel="noopener">Instagram</a>
       </nav>
-      <p>{{ sito.nome }}. {{ sito.descrizione }}</p>
+      <p>{{ sito.nome }}. {{ sito.descrizione }}<span v-if="livello">Stai vedendo la versione leggera del sito, con meno animazioni per scorrere meglio.</span></p>
     </div>
   </footer>
 </template>
@@ -33,6 +34,7 @@ footer { --fondo: var(--scuro); background: var(--fondo); color: var(--panna); p
 .invito { display: grid; gap: 26px; justify-items: start; }
 .palla { transition: transform 0.6s var(--molla); }
 .palla img { animation: rimbalza 1.5s cubic-bezier(0.3, 0, 0.7, 1) infinite alternate; width: clamp(110px, 16vw, 190px); height: auto; }
+.leggero-2 .palla img { animation: none; }
 .palla:hover { transform: scale(1.1) rotate(14deg); }
 .palla:active { transform: scale(1.15, 0.75); }
 @keyframes rimbalza {
@@ -43,6 +45,7 @@ footer { --fondo: var(--scuro); background: var(--fondo); color: var(--panna); p
 nav { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px 26px; padding-top: 26px; border-top: 3px dashed rgb(255 243 214 / 0.3); }
 nav a { padding: 10px 0; font-weight: 800; text-decoration-style: dashed; text-underline-offset: 5px; }
 p { grid-column: 1 / -1; font-size: 0.95rem; color: #e9c9a4; }
+p span { display: block; margin-top: 8px; }
 @media (max-width: 640px) {
   .dentro { grid-template-columns: 84px minmax(0, 1fr); gap: 28px 18px; }
   .palla img { width: 84px; }

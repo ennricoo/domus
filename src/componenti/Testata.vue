@@ -1,40 +1,67 @@
 <script setup>
-import { onBeforeUnmount, onMounted, ref } from 'vue'
-import { useRoute } from 'vue-router'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { gomitolo, sito } from '../lib/dati'
 import { apriPrenota } from '../lib/prenota'
 
 // In cima alla pagina il gomitolo non si vede: entra appena si scende e srotola il filo.
+const testata = ref()
 const filo = ref()
 const palla = ref()
 const scesa = ref(false)
 const partito = ref(false)
-// In apertura il nome è già enorme sullo schermo: nella barra compare quando quello se ne va
+// In apertura il nome è già enorme sullo schermo: nella barra gomitolo e nome compaiono insieme quando la prima schermata è finita
 const oltre = ref(false)
 const route = useRoute()
+const router = useRouter()
+const muto = computed(() => (!route.name || route.name === 'home') && !oltre.value)
+// Finché il gomitolo non c'è il menu sta a sinistra, al suo posto: quando entra lo spinge a destra
+const menu = ref()
+const spazio = ref(0)
+const pronto = ref(false) // al primo caricamento il menu è già al suo posto, senza scivolare
+// Le posizioni si leggono solo quando cambia la pagina: farlo a ogni fotogramma rallenta lo scorrimento
+let m = { tot: 0, larga: 0, barra: 0, apertura: Infinity, zone: [] }
+const dove = (s) => {
+  const r = s.getBoundingClientRect()
+  return { su: r.top + scrollY, giu: r.bottom + scrollY }
+}
+function misura() {
+  if (!testata.value) return
+  const apertura = document.querySelector('.apertura')
+  m = {
+    tot: document.documentElement.scrollHeight - innerHeight,
+    larga: document.documentElement.clientWidth,
+    barra: testata.value.offsetHeight,
+    apertura: apertura ? dove(apertura).giu : Infinity,
+    zone: [...document.querySelectorAll('.gioca, .collezioni, .collezione, .galleria')].map(dove),
+  }
+  spazio.value = menu.value.offsetLeft + 8 - parseFloat(getComputedStyle(testata.value).paddingLeft)
+  chiedi()
+}
 let id = 0
 function aggiorna() {
   id = 0
-  const tot = document.documentElement.scrollHeight - innerHeight
-  const larga = document.documentElement.clientWidth
-  const x = (tot > 0 ? Math.min(scrollY / tot, 1) : 0) * (larga - 34)
+  const { tot, larga } = m
+  const y = scrollY
+  const x = (tot > 0 ? Math.min(y / tot, 1) : 0) * (larga - 34)
   palla.value.style.transform = `translateX(${x}px) rotate(${(x / 17) * 57.3}deg)`
   filo.value.style.clipPath = `inset(0 ${larga - x - 17}px 0 0)`
-  partito.value = scrollY > 6
-  oltre.value = scrollY > innerHeight * 0.3
+  partito.value = y > 6
+  oltre.value = m.apertura - y <= m.barra + 4
   // Il bottone fisso si toglie di mezzo dove ce n'è già uno: tra le borse e nella prova colori
-  const gioca = [...document.querySelectorAll('.gioca, .collezioni, .collezione, .galleria')].some((s) => {
-    const g = s.getBoundingClientRect()
-    return g.top < innerHeight * 0.75 && g.bottom > innerHeight * 0.5
-  })
-  scesa.value = scrollY > innerHeight * 0.7 && scrollY < tot - 420 && !gioca
+  const gioca = m.zone.some((z) => z.su - y < innerHeight * 0.75 && z.giu - y > innerHeight * 0.5)
+  scesa.value = y > innerHeight * 0.7 && y < tot - 420 && !gioca
 }
 const chiedi = () => (id ||= requestAnimationFrame(aggiorna))
 let ro
+watch(() => route.path, () => nextTick(misura))
 onMounted(() => {
   addEventListener('scroll', chiedi, { passive: true })
-  ro = new ResizeObserver(chiedi)
+  misura()
+  ro = new ResizeObserver(misura)
   ro.observe(document.body)
+  ro.observe(menu.value)
+  router.isReady().then(() => setTimeout(() => (pronto.value = true), 100))
 })
 onBeforeUnmount(() => {
   removeEventListener('scroll', chiedi)
@@ -43,12 +70,12 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <header>
-    <RouterLink to="/" class="marchio" :class="{ muto: route.name === 'home' && !oltre }">
+  <header ref="testata" :class="{ solo: muto, pronto }" :style="{ '--spazio': `${spazio}px` }">
+    <RouterLink to="/" class="marchio" :class="{ muto }">
       <img :src="gomitolo" alt="" width="46" height="46" />
       <span>{{ sito.nome }}</span>
     </RouterLink>
-    <nav aria-label="Principale">
+    <nav ref="menu" aria-label="Principale">
       <RouterLink to="/collezioni">Collezioni</RouterLink>
       <RouterLink :to="{ path: '/', query: { a: 'come' } }" class="largo">Come si richiede</RouterLink>
       <RouterLink to="/tessuti">Tessuti</RouterLink>
@@ -73,13 +100,21 @@ header {
   background: var(--giallo);
   color: var(--marrone);
 }
-.marchio { display: flex; align-items: center; gap: 10px; margin-right: auto; text-decoration: none; font: 650 1.5rem/1 var(--titoli); white-space: nowrap; }
-.marchio img { transition: transform 0.9s var(--molla); }
-.marchio span { transition: opacity 0.3s, transform 0.5s var(--molla); }
+.marchio { display: flex; align-items: center; gap: 10px; margin-right: auto; text-decoration: none; font: 650 1.5rem/1 var(--titoli); white-space: nowrap; transition: visibility 0.3s; }
+.marchio img { transition: transform 0.9s var(--molla), opacity 0.3s; }
+.marchio span { transition: opacity 0.25s 0.2s, transform 0.5s var(--molla) 0.2s; } /* aspetta che il menu si sia spostato */
+.marchio.muto span { transition-delay: 0s; }
+.marchio.muto { visibility: hidden; }
+.marchio.muto img { opacity: 0; transform: translateX(-70px) rotate(-300deg); }
 .marchio.muto span { opacity: 0; transform: translateX(-24px) scale(0.8); }
 .marchio:hover img { transform: rotate(360deg); }
 nav { display: flex; gap: clamp(2px, 1.6vw, 18px); }
 nav a { text-decoration: none; font-weight: 800; padding: 10px 8px; position: relative; white-space: nowrap; }
+/* La prima voce, toccata per prima dal gomitolo, parte per ultima: così non si scontrano */
+.pronto nav a { transition: translate 0.65s cubic-bezier(0.3, 1.2, 0.5, 1); }
+.pronto:not(.solo) nav a:nth-child(1) { transition-delay: 0.08s; }
+.pronto:not(.solo) nav a:nth-child(2) { transition-delay: 0.04s; }
+.solo nav a { translate: calc(-1 * var(--spazio)) 0; }
 nav a::after {
   content: '';
   position: absolute;
@@ -103,6 +138,7 @@ nav a:hover::after { transform: none; }
 
 @media (max-width: 720px) {
   .largo { display: none; }
+  .solo nav a:last-child { translate: 0 0; }
   header { gap: 8px; }
   .marchio span { font-size: 1.35rem; }
   .marchio img { width: 40px; height: 40px; }

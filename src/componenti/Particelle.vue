@@ -39,15 +39,19 @@ onBeforeUnmount(() => io?.disconnect())
 </template>
 
 <style scoped>
-.volo { mask-image: linear-gradient(transparent, #000 90px calc(100% - 90px), transparent); position: absolute; inset: 0; overflow: hidden; pointer-events: none; color: var(--accento); opacity: 0.6; container-type: size; }
-i { position: absolute; top: 0; animation: cade linear infinite; }
+/* Sfuma ogni pezzetto da solo: una maschera su tutta la sezione pesa a ogni fotogramma */
+.volo { --vela: 0.6; position: absolute; inset: 0; overflow: hidden; pointer-events: none; color: var(--accento); container-type: size; }
+i { position: absolute; top: 0; opacity: var(--vela); animation: cade linear infinite; }
 .su i { animation-direction: reverse; }
 svg { display: block; animation: ondeggia 3.6s ease-in-out infinite alternate; }
 i:nth-child(odd) svg { animation-duration: 4.8s; animation-direction: alternate-reverse; }
 .fermo i, .fermo svg { animation-play-state: paused; }
-@keyframes cade { from { transform: translate(0, -60px); } to { transform: translate(var(--deriva), calc(100cqh + 20px)); } }
+@keyframes cade { from { transform: translate(0, -60px); opacity: 0; } 18%, 85% { opacity: var(--vela); } to { transform: translate(var(--deriva), calc(100cqh + 20px)); opacity: 0; } }
 @keyframes ondeggia { from { transform: translateX(-22px) rotate(-50deg); } to { transform: translateX(22px) rotate(60deg); } }
-@media (max-width: 640px) { .volo { opacity: 0.35; } }
+@media (max-width: 640px) { .volo { --vela: 0.35; } }
+.leggero-1 i:nth-child(even) { display: none; }
+.leggero-1 i:nth-child(n) svg { animation: none; }
+.leggero-2 .volo { display: none; }
 @media (prefers-reduced-motion: reduce) {
   i { top: calc(8% + var(--n, 0) * 1%); }
   i:nth-child(3n) { top: 70%; }

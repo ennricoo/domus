@@ -24,29 +24,63 @@ export const spunta = {
   unmounted: (el) => guardiano.unobserve(el),
 }
 
-// Esegue fn a ogni fotogramma, ma solo mentre l'elemento è visibile.
-export function usaCiclo(elemento, fn) {
+let ultimo = -1000
+addEventListener('scroll', () => (ultimo = performance.now()), { passive: true })
+const staScorrendo = () => performance.now() - ultimo < 250
+
+// Segue lo scorrimento, ma lavora solo finché serve. fn riceve quanto dista l'elemento dalla cima dello schermo e quanto è alto,
+// e risponde true se deve ancora muoversi. Le posizioni si misurano solo quando cambia l'impaginazione: farlo a ogni fotogramma rallenta.
+export function seguiScroll(elemento, fn) {
   let id = 0
-  let prima = 0
+  let alto = 0
+  let altezza = 0
+  let vista = false
   let osserva
-  const giro = (t) => {
-    fn(Math.min((t - prima) / 1000 || 0.016, 0.04), t / 1000)
-    prima = t
-    id = requestAnimationFrame(giro)
+  let ro
+  const giro = () => {
+    id = 0
+    if (vista && fn(alto - scrollY, altezza)) chiedi()
+  }
+  const chiedi = () => (id ||= requestAnimationFrame(giro))
+  const misura = () => {
+    const r = elemento.value.getBoundingClientRect()
+    alto = r.top + scrollY
+    altezza = r.height
+    chiedi()
   }
   onMounted(() => {
     if (calma) return
+    addEventListener('scroll', chiedi, { passive: true })
+    ro = new ResizeObserver(misura)
+    ro.observe(document.body)
     osserva = new IntersectionObserver(([v]) => {
-      cancelAnimationFrame(id)
-      if (v.isIntersecting) {
-        prima = performance.now()
-        id = requestAnimationFrame(giro)
-      }
-    })
+      vista = v.isIntersecting
+      if (vista) misura()
+    }, { rootMargin: '20% 0px' })
     osserva.observe(elemento.value)
   })
   onBeforeUnmount(() => {
     cancelAnimationFrame(id)
+    removeEventListener('scroll', chiedi)
+    ro?.disconnect()
+    osserva?.disconnect()
+  })
+}
+
+// Esegue fn ogni tot millisecondi, solo mentre l'elemento è sullo schermo e nessuno sta scorrendo.
+export function ogniTanto(elemento, ms, fn) {
+  let id
+  let osserva
+  onMounted(() => {
+    if (calma) return
+    osserva = new IntersectionObserver(([v]) => {
+      clearInterval(id)
+      if (v.isIntersecting) id = setInterval(() => staScorrendo() || document.hidden || fn(), ms)
+    })
+    osserva.observe(elemento.value)
+  })
+  onBeforeUnmount(() => {
+    clearInterval(id)
     osserva?.disconnect()
   })
 }

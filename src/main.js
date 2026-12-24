@@ -1,5 +1,5 @@
 import { createApp } from 'vue'
-import { createRouter, createWebHashHistory } from 'vue-router'
+import { createRouter, createWebHistory } from 'vue-router'
 import '@fontsource-variable/dynapuff'
 import '@fontsource-variable/nunito'
 import './style.css'
@@ -8,16 +8,20 @@ import Home from './pagine/Home.vue'
 import Collezione from './pagine/Collezione.vue'
 import Collezioni from './pagine/Collezioni.vue'
 import Tessuti from './pagine/Tessuti.vue'
-import { collezioni, sito } from './lib/dati'
+import { collezioni, sito, tessuti } from './lib/dati'
 import { calma, spunta } from './lib/movimento'
+import { sorveglia } from './lib/potenza'
+import { elencoPagine, trovaPagina } from './lib/seo'
 import { sipario } from './lib/sipario'
 
+const pagine = elencoPagine({ sito, collezioni, tessuti })
+
 const router = createRouter({
-  // Gli indirizzi con # funzionano su GitHub Pages senza configurare nulla
-  history: createWebHashHistory(),
+  // Indirizzi puliti, senza #. Le pagine vere le crea vite.config.js quando si pubblica
+  history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
     { path: '/', name: 'home', component: Home },
-    { path: '/collezioni', name: 'collezioni', component: Collezioni, meta: { titolo: 'Tutte le collezioni' } },
+    { path: '/collezioni', name: 'collezioni', component: Collezioni },
     {
       path: '/collezioni/:id',
       name: 'collezione',
@@ -25,7 +29,7 @@ const router = createRouter({
       props: true,
       beforeEnter: (to) => collezioni.some((c) => c.id === to.params.id) || { name: 'home' },
     },
-    { path: '/tessuti/:id?', name: 'tessuti', component: Tessuti, props: true, meta: { titolo: 'Enciclopedia dei tessuti' } },
+    { path: '/tessuti/:id?', name: 'tessuti', component: Tessuti, props: true },
     { path: '/:altro(.*)*', redirect: '/' },
   ],
   scrollBehavior(to, from, salvata) {
@@ -36,13 +40,21 @@ const router = createRouter({
   },
 })
 
+router.beforeEach((to) => {
+  if (to.hash.startsWith('#/')) return to.hash.slice(1) // i vecchi indirizzi col # continuano a funzionare
+  if (to.path.length > 1 && to.path.endsWith('/')) return { path: to.path.replace(/\/+$/, ''), query: to.query, hash: to.hash }
+})
 router.beforeResolve(async (to, from) => {
   if (from.matched.length && to.name !== from.name) await sipario.chiudi()
 })
 router.afterEach((to) => {
-  const titolo = to.meta.titolo ?? collezioni.find((c) => c.id === to.params.id)?.nome
-  document.title = titolo ? `${titolo} | ${sito.nome}` : `${sito.nome}, borse all'uncinetto`
+  // Ogni pagina nasce già con i suoi testi: qui si aggiornano passando da una all'altra, anche per il tasto Condividi del telefono
+  const { titolo, descrizione, percorso } = trovaPagina(pagine, to.path)
+  document.title = titolo
+  document.querySelector('meta[name="description"]')?.setAttribute('content', descrizione)
+  if (sito.indirizzo) document.querySelector('link[rel="canonical"]')?.setAttribute('href', `${sito.indirizzo.replace(/\/+$/, '')}/${percorso}`)
   sipario.apri()
 })
 
 createApp(App).directive('spunta', spunta).use(router).mount('#app')
+sorveglia()

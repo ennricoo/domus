@@ -17,11 +17,13 @@ Tutto in `src/data/sito.json`:
 {
   "nome": "Domus",
   "descrizione": "…",
+  "indirizzo": "https://www.madebydomus.com",
   "whatsapp": "+39 …",
   "instagram": "https://www.instagram.com/…"
 }
 ```
 
+- `indirizzo`: il dominio del sito. Serve a Google, alla sitemap e alla foto che compare quando si condivide un link.
 - `whatsapp`: numero con il prefisso +39. Finché è vuoto, il sito propone "Copia il messaggio". Quando c'è, il bottone diventa "Invia su WhatsApp" con il messaggio già scritto.
 - `instagram`: facoltativo. Se è vuoto il link non compare.
 
@@ -81,6 +83,10 @@ Se un telefono non riesce a mostrare il 3D, al suo posto compare la foto di Pann
 
 Sono tagli di forbici un po' storti, disegnati da `src/componenti/Bordo.vue`. Ognuno ha un `seme`: cambiando quella parola cambia la forma del taglio.
 
+### I dispositivi lenti
+
+Se un telefono o un computer va a scatti, il sito toglie le animazioni un gradino alla volta (da 1 a 3): le regole stanno in `src/lib/potenza.js`. Per vedere un gradino aggiungi `?leggero=2` all'indirizzo. Quando succede, in fondo alla pagina compare una riga che lo dice.
+
 ## Aggiungere un tessuto all'enciclopedia
 
 1. Metti una foto ravvicinata del tessuto in `foto-originali/tessuti/` (per esempio `rafia.jpg`) e lancia `npm run foto`.
@@ -95,4 +101,43 @@ Le voci senza `foto` sono bozze: restano nel file ma non compaiono sul sito. `vo
 2. Nel repository apri Settings, poi Pages, e in Source scegli **GitHub Actions**.
 3. A ogni modifica caricata il sito si aggiorna da solo. L'indirizzo compare nella stessa pagina.
 
+Gli indirizzi sono puliti, senza `#`: quando si pubblica viene creata una pagina per ogni collezione e per ogni tessuto. I vecchi link col `#` portano da soli a quelli nuovi.
+
+## Google e la sitemap
+
+A ogni pubblicazione si creano da soli `sitemap.xml` (tutte le pagine e le foto), `robots.txt` e, per ogni pagina, titolo, descrizione e indirizzo ufficiale. Le collezioni e i tessuti nuovi entrano da soli. I testi stanno in `src/lib/seo.js`.
+
+Per farsi trovare prima, una volta sola:
+
+1. Apri [Google Search Console](https://search.google.com/search-console) e aggiungi `https://www.madebydomus.com` come "Prefisso URL".
+2. Per la verifica scegli "File HTML", metti il file in `public/` e pubblica.
+3. In "Sitemap" scrivi `sitemap.xml` e invia.
+
+## Copia delle foto
+
 La cartella `foto-originali` resta solo sul tuo computer: conservane una copia.
+
+## Novità
+
+### Versione 1.1 (24 dicembre 2026)
+
+**Prima schermata**
+
+- Il gomitolo prende il posto della O di "Domus": entra rotolando e poi gira insieme alla borsetta.
+- Il menu sta a sinistra. Il gomitolo piccolo con la scritta "Domus" compare in alto solo dopo la prima schermata.
+- Sul computer il mouse resta una freccia anche sopra la borsetta.
+- Sul telefono la borsetta è centrata meglio e non tocca più i bordi.
+- Al primo caricamento la borsetta si prepara un pezzetto alla volta, così la pagina va meno a scatti.
+
+**Scorrimento**
+
+- La pagina scorre più liscia, soprattutto in "Come si richiede".
+- Sui dispositivi lenti le animazioni si riducono un po' alla volta, e in fondo alla pagina una riga avvisa che è la versione leggera.
+- Sul computer c'è una nuova barra di scorrimento, arancione e sottile. Sui telefoni resta quella normale.
+- Sul telefono le foto delle Collezioni 2026 non si spostano più in su e in giù da sole.
+
+**Indirizzi e contenuti**
+
+- Gli indirizzi non hanno più il `#`. I vecchi link funzionano ancora.
+- Ogni pagina ha titolo e descrizione suoi per Google, e c'è la sitemap.
+- "Stella di Natale" ora si chiama "Pallina di Natale", decorazione da appendere.

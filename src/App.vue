@@ -3,6 +3,7 @@ import { onMounted, ref } from 'vue'
 import Testata from './componenti/Testata.vue'
 import Piede from './componenti/Piede.vue'
 import Prenota from './componenti/Prenota.vue'
+import Scorrimento from './componenti/Scorrimento.vue'
 import { gomitolo } from './lib/dati'
 import { sipario } from './lib/sipario'
 
@@ -19,6 +20,7 @@ onMounted(() => (sipario.el = telo.value))
   </main>
   <Piede />
   <Prenota />
+  <Scorrimento />
   <div ref="telo" class="sipario" aria-hidden="true"><img :src="gomitolo" alt="" width="180" height="180" /></div>
 </template>
 

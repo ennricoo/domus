@@ -3,8 +3,8 @@
 // Unità: la borsa è larga circa 9 e alta 5. y = 0 è il fondo.
 import {
   BufferAttribute, BufferGeometry, CanvasTexture, CatmullRomCurve3, Color, DirectionalLight, DoubleSide, Euler, Group,
-  InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, MeshPhysicalMaterial, MeshStandardMaterial, NeutralToneMapping, PCFShadowMap, PerspectiveCamera,
-  PlaneGeometry, PMREMGenerator, Quaternion, RepeatWrapping, Scene, ShadowMaterial, SphereGeometry, SRGBColorSpace, TorusGeometry, Vector3, WebGLRenderer,
+  HalfFloatType, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, MeshPhysicalMaterial, MeshStandardMaterial, NeutralToneMapping, PCFShadowMap, PerspectiveCamera,
+  PlaneGeometry, PMREMGenerator, Quaternion, RepeatWrapping, Scene, ShadowMaterial, SphereGeometry, SRGBColorSpace, TorusGeometry, Vector3, WebGLRenderer, WebGLRenderTarget,
 } from 'three'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 
@@ -30,6 +30,15 @@ const COLONNE = 50
 let seme = 7
 const caso = () => (seme = (seme * 16807) % 2147483647) / 2147483647
 const circa = (q) => (caso() - 0.5) * 2 * q
+
+// Costruire la borsa tutta d'un fiato bloccherebbe la pagina mentre il titolo sta entrando:
+// si lavora per pochi millisecondi alla volta e in mezzo si lascia disegnare il browser. Uso: if (stanco()) await respira()
+let ripreso = 0
+const stanco = () => performance.now() - ripreso > 9
+async function respira() {
+  await new Promise((r) => requestAnimationFrame(() => setTimeout(r))) // subito dopo il prossimo fotogramma
+  ripreso = performance.now()
+}
 
 // Un giro della borsa all'altezza v (0-1), percorso a passi uguali partendo dal centro del retro
 function giro(v, dentro = 0) {
@@ -115,7 +124,7 @@ function grana() {
 }
 
 // Elenco di tutti i pezzetti, nell'ordine in cui vengono lavorati
-function progetto() {
+async function progetto() {
   const gocce = []
   const fasce = []
   const m = new Matrix4()
@@ -154,6 +163,7 @@ function progetto() {
   // Fondo: tre giri verso l'interno, rivolti in basso
   const giu = V(0, -1, 0)
   for (let k = 3; k >= 1; k--) {
+    if (stanco()) await respira()
     const g = giro(0, 0.36 * k)
     const n = COLONNE - 6
     for (let i = 0; i < n; i++) {
@@ -166,6 +176,7 @@ function progetto() {
   }
   // Corpo: tredici giri dal basso in alto, con le colonne allineate come nella foto
   for (let r = 0; r < GIRI; r++) {
+    if (stanco()) await respira()
     const v = (r + 0.3) / GIRI
     const [qui, sotto, sopra] = [giro(v), giro(Math.max(0, v - 0.03)), giro(v + 0.03)]
     for (let i = 0; i < COLONNE; i++) {
@@ -192,6 +203,7 @@ function progetto() {
   }, 38, 0.7, 0.07)
   // Manico e bordo in cima, davanti e dietro
   for (const z of [0.44, -0.44]) {
+    if (stanco()) await respira()
     const verso = Math.sign(z)
     const q0 = verso > 0 ? 0.77 : 0.8
     const arco = new CatmullRomCurve3([[-3.05, 4.22], [-2.62, 4.5], [-1.9, 4.63], [0, 4.66], [1.9, 4.63], [2.62, 4.5], [3.05, 4.22]].map(([x, y]) => V(x, y, z * (Math.abs(x) > 2.8 ? 0.75 : 1))))
@@ -222,11 +234,12 @@ function progetto() {
 }
 
 // Il dentro della borsa: chiude gli spiragli tra un punto e l'altro e cresce insieme ai giri
-function fodera() {
+async function fodera() {
   const [R, C] = [GIRI * 2, 64]
   const pos = []
   const idx = []
   for (let r = 0; r <= R; r++) {
+    if (stanco()) await respira()
     const g = giro((r / R) * 0.99, 0.1)
     for (let i = 0; i < C; i++) pos.push(...g.punto(i / C).toArray())
   }
@@ -253,8 +266,10 @@ const molla = (k) => 1 + 2.7 * (k - 1) ** 3 + 1.7 * (k - 1) ** 2
 const dolce = (k) => (k < 0.5 ? 4 * k ** 3 : 1 - (2 - 2 * k) ** 3 / 2)
 const liscio = (k) => k * k * (3 - 2 * k)
 
-export function creaBorsa(tela, { fine = true } = {}) {
+export async function creaBorsa(tela, { fine = true } = {}) {
+  ripreso = performance.now()
   const disegno = new WebGLRenderer({ canvas: tela, alpha: true, antialias: true, powerPreference: 'high-performance' })
+  disegno.debug.checkShaderErrors = import.meta.env.DEV // sul sito pubblicato il controllo fa solo perdere tempo
   disegno.outputColorSpace = SRGBColorSpace
   disegno.toneMapping = NeutralToneMapping
   disegno.shadowMap.enabled = true
@@ -265,7 +280,16 @@ export function creaBorsa(tela, { fine = true } = {}) {
   // Luce da stanza: rimbalza da pareti e soffitto, come in una foto fatta in casa. Il sole viene da una finestra a sinistra.
   const forno = new PMREMGenerator(disegno)
   const stanza = new RoomEnvironment()
+  // I programmi della stanza li prepara la scheda video per conto suo: chiesti sul momento fermerebbero la pagina
+  const prova = new WebGLRenderTarget(1, 1, { type: HalfFloatType })
+  disegno.setRenderTarget(prova)
+  const pronta = disegno.compileAsync(stanza, camera)
+  disegno.setRenderTarget(null)
+  await pronta
+  prova.dispose()
+  await respira()
   const ambiente = forno.fromScene(stanza, 0.05)
+  await respira()
   stanza.dispose()
   forno.dispose()
   scena.environment = ambiente.texture
@@ -283,13 +307,15 @@ export function creaBorsa(tela, { fine = true } = {}) {
   const stoffa = { color: '#ffffff', vertexColors: true, roughness: 0.96, bumpMap: grana(), bumpScale: 1.6 }
   // Sul computer anche la peluria del cotone, che prende luce di taglio
   const lana = fine ? new MeshPhysicalMaterial({ ...stoffa, sheen: 0.35, sheenRoughness: 0.7, sheenColor: new Color('#fff4e2') }) : new MeshStandardMaterial(stoffa)
-  const { gocce, fasce } = progetto()
-  const maglie = [[goccia(fine), gocce], [fascia(fine), fasce]].map(([g, lista]) => {
+  const { gocce, fasce } = await progetto()
+  const maglie = []
+  for (const [g, lista] of [[goccia(fine), gocce], [fascia(fine), fasce]]) {
     const m = new InstancedMesh(g, lana, lista.length)
     m.castShadow = m.receiveShadow = true
     m.frustumCulled = false
     lista.sort((a, b) => a.quando - b.quando)
-    lista.forEach((e, i) => {
+    for (const [i, e] of lista.entries()) {
+      if (stanco()) await respira()
       const [a, r] = [Math.atan2(e.pos.z, e.pos.x), Math.hypot(e.pos.x, e.pos.z)]
       Object.assign(e, {
         a, r,
@@ -300,10 +326,10 @@ export function creaBorsa(tela, { fine = true } = {}) {
         da: new Color(PANNA), verso: new Color(PANNA), firma: 0,
       })
       m.setColorAt(i, e.da)
-    })
-    return { m, lista }
-  })
-  const interno = fodera()
+    }
+    maglie.push({ m, lista })
+  }
+  const interno = await fodera()
   const dentro = new Mesh(interno.g, new MeshStandardMaterial({ color: '#8f8166', roughness: 1, side: DoubleSide }))
   dentro.receiveShadow = true
 
@@ -400,6 +426,10 @@ export function creaBorsa(tela, { fine = true } = {}) {
   // t: quanto è composta. onda: il colore nuovo che sale dal fondo.
   const stato = { t: 0, giro: 0, spinta: 0, salto: 0, schiaccia: 0, onda: 1, mira: V(0, 0, 0) }
   let fermo = ''
+  // Tutti i programmi pronti prima di cominciare, anche quello della fodera che entra in scena a metà: così l'animazione non inciampa
+  await disegno.compileAsync(scena, camera)
+  await respira()
+  let inPosa = false // finché i punti non sono al loro posto non si disegna niente: si vedrebbe la fodera nuda
   return {
     stato,
     durata: DURATA,
@@ -414,6 +444,15 @@ export function creaBorsa(tela, { fine = true } = {}) {
       pelle.verso.set(hex).multiplyScalar(0.36)
       stato.onda = 0
       fermo = ''
+    },
+    // Sui dispositivi lenti si disegna con meno punti. Il gradino è quello di lib/potenza.js
+    leggera(gradino) {
+      const tetto = [Infinity, 1.25, 1, 1][gradino]
+      if (nitido <= tetto) return
+      nitido = tetto
+      disegno.setPixelRatio(nitido)
+      disegno.setSize(...area, false)
+      if (inPosa) disegno.render(scena, camera)
     },
     // cx, cy: dove sta il centro della borsa nello schermo; largo, alto: lo spazio che può occupare
     misura(w, h, { cx, cy, largo, alto }) {
@@ -436,6 +475,7 @@ export function creaBorsa(tela, { fine = true } = {}) {
       borsa.updateMatrixWorld()
       const adesso = `${stato.t} ${stato.onda}`
       if (stato.t < 1 || adesso !== fermo) componi(ora)
+      inPosa = true
       fermo = adesso
       const pieno = liscio(stretto((stato.t - VOLO * 0.6) * 4))
       ombra.rotation.z = stato.giro + stato.mira.y

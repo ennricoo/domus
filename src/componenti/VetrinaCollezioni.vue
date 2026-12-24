@@ -104,10 +104,11 @@ li.aperta { flex: 0 0 var(--f); }
   .dentro { --aria: 24px; }
   .testa { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
   .linguette { margin-inline: calc(-1 * max(5vw, 18px)); padding-inline: max(5vw, 18px); }
-  .pezzi { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin: 10px calc(-1 * max(5vw, 18px)) 0; padding: 14px max(5vw, 18px); scroll-padding-inline: max(5vw, 18px); }
+  /* 30px in piu' sotto, ripresi dal margine: le carte inclinate ci stanno e la fila non scorre in verticale */
+  .pezzi { display: flex; gap: 14px; overflow: auto hidden; scroll-snap-type: x mandatory; scrollbar-width: none; margin: 10px calc(-1 * max(5vw, 18px)) -30px; padding: 14px max(5vw, 18px) 44px; scroll-padding-inline: max(5vw, 18px); }
   li, li.aperta { flex: 0 0 min(76vw, clamp(200px, 50svh, 350px)); scroll-snap-align: start; }
   .carta { height: auto; aspect-ratio: 4 / 5; }
-  .tutti { margin-top: 10px; }
+  .tutti { position: relative; z-index: 1; margin-top: 10px; }
 }
 /* Scorrendo col dito le carte si inclinano e si raddrizzano quando arrivano al centro */
 @supports (animation-timeline: view()) {
@@ -115,6 +116,7 @@ li.aperta { flex: 0 0 var(--f); }
     .carta { transform-origin: 50% 90%; animation: sfila linear both; animation-timeline: view(inline); }
   }
 }
+.leggero-2 .carta, .leggero-3 li { animation: none; }
 @keyframes sfila {
   0% { transform: translateY(26px) rotate(9deg) scale(0.86); }
   42%, 58% { transform: none; }

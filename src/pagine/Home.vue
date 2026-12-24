@@ -57,12 +57,13 @@ const assaggi = tessuti.slice(0, 5)
 .ventaglio { --w: clamp(130px, min(17vw, 30svh), 210px); position: relative; height: calc(var(--w) * 2); }
 /* Con pochi campioni le card stanno affiancate, così i nomi si leggono tutti */
 .ventaglio.poche { --spazio: min(44vw, 560px); --w: min(clamp(150px, min(20vw, 36svh), 240px), var(--spazio) / var(--q)); height: calc(var(--w) * 1.7); }
-.ventaglio a { position: absolute; left: 50%; bottom: 0; width: var(--w); margin-left: calc(var(--w) / -2); aspect-ratio: 3 / 4.4; background: var(--panna); border-radius: 18px; padding: 10px 10px 0; display: grid; grid-template-rows: 1fr auto; text-decoration: none; transform-origin: 50% 125%; rotate: calc(var(--n) * var(--passo)); box-shadow: 0 0 0 3px var(--marrone); transition: rotate 0.6s var(--molla), translate 0.6s var(--molla); animation: respira 3s ease-in-out calc(var(--n) * 0.3s) infinite alternate; }
+.ventaglio a { position: absolute; left: 50%; bottom: -3px; width: calc(var(--w) + 6px); margin-left: calc(var(--w) / -2 - 3px); aspect-ratio: 3 / 4.4; background: var(--panna); border: 3px solid var(--marrone); border-radius: 21px; padding: 10px 10px 0; display: grid; grid-template-rows: 1fr auto; text-decoration: none; transform-origin: 50% 125%; rotate: calc(var(--n) * var(--passo)); transition: rotate 0.6s var(--molla), translate 0.6s var(--molla); animation: respira 3s ease-in-out calc(var(--n) * 0.3s) infinite alternate; }
 .ventaglio img { border-radius: 10px; min-height: 0; }
-.ventaglio.poche a { margin-left: calc(var(--w) * (var(--n) * 0.86 - 0.5)); }
+.ventaglio.poche a { margin-left: calc(var(--w) * (var(--n) * 0.86 - 0.5) - 3px); }
 .ventaglio b { font: 600 1.05rem/1 var(--titoli); padding: 13px 4px; text-align: center; }
 .ventaglio:hover a { rotate: calc(var(--n) * var(--passo) * 1.15); }
 .ventaglio a:hover, .ventaglio a:focus-visible { translate: 0 -34px; }
+.leggero-2 .ventaglio a { animation: none; }
 @keyframes respira { to { transform: translateY(-9px) rotate(1.5deg); } }
 
 @media (max-width: 640px) {

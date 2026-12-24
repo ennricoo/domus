@@ -5,7 +5,8 @@ import { computed, onBeforeUnmount, ref } from 'vue'
 import gsap from 'gsap'
 import dati from '../data/colori.json'
 import { pezzi } from '../lib/dati'
-import { calma, usaCiclo } from '../lib/movimento'
+import { calma, ogniTanto } from '../lib/movimento'
+import { livello } from '../lib/potenza'
 import { apriPrenota, prenota } from '../lib/prenota'
 
 const { colori } = dati
@@ -39,13 +40,9 @@ function scegli(i) {
 }
 // Finché nessuno tocca, i colori girano da soli
 const el = ref()
-let attesa = 0
-usaCiclo(el, (dt) => {
-  if (toccata || prenota.aperta) return
-  if ((attesa += dt) > 2.2) {
-    attesa = 0
-    cambia((scelto.value + 1) % colori.length)
-  }
+ogniTanto(el, 2200, () => {
+  if (toccata || prenota.aperta || livello.value >= 3) return
+  cambia((scelto.value + 1) % colori.length)
 })
 function chiedi() {
   toccata = true
@@ -83,8 +80,9 @@ onBeforeUnmount(() => corsa?.kill())
 .nome { font: 600 1.45rem/1.2 var(--titoli); color: var(--giallo); margin-top: 12px; }
 .nome::first-letter { text-transform: uppercase; }
 .colori { display: grid; grid-template-columns: repeat(5, 48px); gap: 12px 14px; margin: 16px 0 24px; }
-/* Gomitoli */
-.colori button { width: 48px; height: 48px; border-radius: 50%; background: repeating-conic-gradient(from 20deg, rgb(74 29 24 / 0.2) 0 6deg, transparent 6deg 24deg) var(--c); border: 4px solid var(--fondo); outline: 3px solid rgb(255 243 214 / 0.25); transition: transform 0.4s var(--molla); }
+/* Gomitoli. I fili sono un disegno e non una sfumatura a spicchi, che alla prima comparsa bloccava lo scorrimento */
+.colori { --fili: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill='%234a1d18' fill-opacity='.2' d='M20 20L30.3 -8.2 33.2 -7zM20 20L40.8 -1.6 43 0.7zM20 20L47.8 8.8 48.8 11.7zM20 20L50 21 49.7 24.2zM20 20L47 33.2 45.4 35.9zM20 20L39.3 43 36.8 44.9zM20 20L28.3 48.8 25.2 49.5zM20 20L15.8 49.7 12.7 49.1zM20 20L4.1 45.4 1.5 43.6zM20 20L-4.9 36.8 -6.5 34.1zM20 20L-9.5 25.2 -9.9 22.1zM20 20L-9.1 12.7 -8.2 9.7zM20 20L-3.6 1.5 -1.6 -0.8zM20 20L5.9 -6.5 8.8 -7.8zM20 20L17.9 -9.9 21 -10z'/%3E%3C/svg%3E"); }
+.colori button { width: 48px; height: 48px; border-radius: 50%; background: var(--c) var(--fili) 50% / 100% no-repeat; border: 4px solid var(--fondo); outline: 3px solid rgb(255 243 214 / 0.25); transition: transform 0.4s var(--molla); }
 .colori button:hover { transform: rotate(60deg) scale(1.1); }
 .colori button[aria-pressed='true'] { outline-color: var(--panna); transform: scale(1.16); }
 .nota { font-size: 0.95rem; margin-top: 14px; opacity: 0.85; }

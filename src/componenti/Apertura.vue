@@ -1,17 +1,19 @@
 <script setup>
 // La prima schermata: sotto al nome una borsetta in 3D cresce un giro alla volta. Il modello è in lib/borsa3d.js.
 // Si gira trascinandola, se la tocchi salta e cambia colore.
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import gsap from 'gsap'
 import dati from '../data/colori.json'
-import { sito } from '../lib/dati'
+import { gomitolo, sito } from '../lib/dati'
 import { calma } from '../lib/movimento'
+import { livello } from '../lib/potenza'
 import { apriPrenota, prenota } from '../lib/prenota'
 
 const props = defineProps({ pezzo: { type: Object, required: true } })
 const { colori } = dati
 const scena = ref()
 const titolo = ref()
+const palla = ref() // il gomitolo al posto della O
 const piede = ref()
 const tela = ref()
 const finita = ref(false)
@@ -35,14 +37,16 @@ function misura() {
   const sotto = t.offsetTop + t.offsetHeight
   if (verticale.matches) {
     const fondo = piede.value.offsetTop
-    borsa.misura(w, h, { cx: w / 2, cy: sotto + (fondo - sotto) * 0.51, largo: w * 1.09, alto: fondo - sotto })
+    // Di tre quarti la borsa sporge di più a destra e verso il basso: il centro è spostato un filo per farla sembrare in mezzo
+    borsa.misura(w, h, { cx: w * 0.488, cy: sotto + (fondo - sotto) * 0.495, largo: w, alto: fondo - sotto })
   } else {
     // La borsa sta davanti al nome e ne copre un pezzetto
     const alto = h - sotto + t.offsetHeight * 0.46
     borsa.misura(w, h, { cx: w / 2, cy: h - alto * 0.565, largo: w * 0.57, alto })
   }
-  if (calma) borsa.fotogramma(0)
+  if (calma || livello.value >= 2) borsa.fotogramma(0)
 }
+watch(livello, (l) => borsa?.leggera(l))
 
 function componi() {
   const s = borsa.stato
@@ -113,28 +117,38 @@ function lascia(e) {
 
 let id = 0
 let prima = 0
-let sceso = 0
+let scorre = false
+const scorri = () => (scorre = true)
+let quieta = 0 // da quanti fotogrammi non si muove
 function giro(ora) {
   id = requestAnimationFrame(giro)
   const dt = Math.min((ora - prima) / 1000, 0.05)
   prima = ora
   // Ferma mentre si scorre, così la pagina va liscia, e quando la copre la scheda di prenotazione
-  const scorre = scrollY !== sceso
-  sceso = scrollY
-  if (finita.value && !presa && (scorre || prenota.aperta)) return
+  const mosso = scorre
+  scorre = false
+  if (finita.value && !presa && (mosso || prenota.aperta)) return
   const s = borsa.stato
   const t = ora / 1000
+  const lenta = livello.value >= 2
+  let ferma = false
   if (finita.value && !presa) {
     s.giro += s.spinta * dt * 0.55
     s.spinta *= Math.exp(-dt * 2.2)
     if (Math.abs(s.spinta) < 1) {
-      const casa = Math.round((s.giro + 0.46) / (Math.PI * 2)) * Math.PI * 2 - 0.46 + Math.sin(t * 0.7) * 0.3
+      const casa = Math.round((s.giro + 0.46) / (Math.PI * 2)) * Math.PI * 2 - 0.46 + (lenta ? 0 : Math.sin(t * 0.7) * 0.3)
       s.giro += (casa - s.giro) * (1 - Math.exp(-dt * 1.6))
+      ferma = lenta && Math.abs(casa - s.giro) < 0.01 && !gsap.isTweening(s)
     }
   }
+  // Sui dispositivi lenti, tornata al suo posto si riposa finché qualcuno non la tocca
+  quieta = ferma ? quieta + 1 : 0
+  if (quieta > 12) return
   const k = 1 - Math.exp(-dt * 5)
   s.mira.y += (mouse.x * 0.32 - s.mira.y) * k
   s.mira.x += (0.05 + mouse.y * 0.14 + Math.sin(t * 1.1) * 0.02 - s.mira.x) * k
+  // Il gomitolo gira insieme alla borsa: un giro mentre si forma, poi la segue
+  if (palla.value) palla.value.style.rotate = `${(s.giro + 0.46) * 2}rad`
   borsa.fotogramma(dt, t)
 }
 
@@ -142,7 +156,9 @@ onMounted(async () => {
   try {
     const { creaBorsa } = await import('../lib/borsa3d')
     if (spento) return
-    borsa = creaBorsa(tela.value, { fine: !verticale.matches })
+    const nuova = await creaBorsa(tela.value, { fine: !verticale.matches })
+    if (spento) return nuova.chiudi() // nel frattempo si è cambiata pagina
+    borsa = nuova
   } catch {
     niente3d.value = true
     return
@@ -156,6 +172,10 @@ onMounted(async () => {
     return misura()
   }
   misura()
+  // Il primo disegno è il più lento: si fa adesso, a borsa ancora invisibile, e l'animazione parte dopo
+  borsa.fotogramma(0)
+  await new Promise((r) => setTimeout(r, 30))
+  if (spento) return
   io = new IntersectionObserver(([v]) => {
     cancelAnimationFrame(id)
     if (!v.isIntersecting) return moto?.pause()
@@ -164,11 +184,17 @@ onMounted(async () => {
     id = requestAnimationFrame(giro)
   })
   io.observe(scena.value)
-  componi()
+  addEventListener('scroll', scorri, { passive: true })
+  borsa.leggera(livello.value)
+  if (livello.value < 3) return componi()
+  Object.assign(borsa.stato, { t: 1, onda: 1, giro: -0.46 })
+  finita.value = true
+  borsa.fotogramma(0)
 })
 onBeforeUnmount(() => {
   spento = true
   cancelAnimationFrame(id)
+  removeEventListener('scroll', scorri)
   ro?.disconnect()
   io?.disconnect()
   moto?.kill()
@@ -180,7 +206,7 @@ const prenotala = () => apriPrenota(toccata.value ? { pezzo: props.pezzo, nota: 
 
 <template>
   <section ref="scena" class="apertura">
-    <h1 ref="titolo" :aria-label="`${sito.nome}, borse all’uncinetto`"><span class="nome" aria-hidden="true"><i v-for="(x, i) in sito.nome" :key="i" :style="{ '--i': i }">{{ x }}</i></span><span class="cosa" aria-hidden="true">Borse all’uncinetto</span></h1>
+    <h1 ref="titolo"><span class="solo">{{ sito.nome }}, borse all’uncinetto fatte a mano</span><span class="nome" aria-hidden="true"><i v-for="(x, i) in sito.nome" :key="i" :class="{ rotola: x === 'o' }" :style="{ '--i': i }"><img v-if="x === 'o'" :ref="(e) => (palla = e)" :src="gomitolo" alt="" width="420" height="420" /><template v-else>{{ x }}</template></i></span><span class="cosa" aria-hidden="true">Borse all’uncinetto</span></h1>
     <img v-if="niente3d" class="riserva" :src="pezzo.grande" :alt="pezzo.alt" />
     <canvas
       v-else ref="tela" role="img" :aria-label="`${pezzo.nome}, ${pezzo.tipo.toLowerCase()} all’uncinetto, in 3D`"
@@ -201,15 +227,18 @@ const prenotala = () => apriPrenota(toccata.value ? { pezzo: props.pezzo, nota: 
 
 <style scoped>
 .apertura { position: relative; isolation: isolate; height: clamp(310px, calc(100svh - 72px), 1000px); overflow: hidden; background: var(--giallo); }
-canvas { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; touch-action: pan-y; cursor: grab; }
-canvas:active { cursor: grabbing; }
+canvas { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; touch-action: pan-y; }
 .riserva { position: absolute; z-index: 1; left: 50%; bottom: 0; translate: -50% 0; width: min(56%, 90svh); height: 66%; object-fit: cover; border-radius: 40px 40px 0 0; }
 
 h1 { position: absolute; left: 0; right: 0; top: 0; text-align: center; white-space: nowrap; }
 .nome { display: block; font-size: min(25vw, 46svh); line-height: 0.92; letter-spacing: -0.02em; }
+.solo { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } /* il titolo per Google e per chi usa la voce: la O qui sotto è un disegno */
 .cosa { display: none; }
 h1 i { display: inline-block; font-style: inherit; animation: arriva 0.7s var(--molla) calc(var(--i) * 0.035s) backwards; }
 @keyframes arriva { from { transform: translateY(0.9em) rotate(18deg); opacity: 0; } }
+h1 .rotola { width: 0.66em; vertical-align: -0.035em; animation: rotola 1.25s cubic-bezier(0.25, 0.9, 0.35, 1.06) 0.2s backwards; }
+.rotola img { width: 100%; height: auto; }
+@keyframes rotola { from { transform: translateX(-60vw) rotate(-520deg); } }
 
 .piede { position: absolute; z-index: 2; left: var(--lato); right: var(--lato); bottom: 74px; display: flex; align-items: end; justify-content: space-between; pointer-events: none; }
 .piede button { pointer-events: auto; }
