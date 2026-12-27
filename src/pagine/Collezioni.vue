@@ -1,10 +1,11 @@
 <script setup>
 // La galleria: una fascia per ogni anno, e dentro le sue collezioni (autunno, estate…). Solo foto e targhetta con il nome.
-// Toccando una borsa si apre la sua scheda, con descrizione e prenotazione.
+// Toccando una borsa si apre la sua scheda, con materiale, colori e il bottone per richiederla.
 import { ref } from 'vue'
 import Bordo from '../componenti/Bordo.vue'
-import { anni, gomitolo } from '../lib/dati'
-import { apriPrenota } from '../lib/prenota'
+import Foto from '../componenti/Foto.vue'
+import { anni, gomitolo, misureGomitolo } from '../lib/dati'
+import { apriScheda } from '../lib/prenota'
 import { calma } from '../lib/movimento'
 
 const rotte = ref(new Set())
@@ -29,10 +30,10 @@ const vai = (anno) => document.getElementById(`anno-${anno}`).scrollIntoView({ b
           <h3 v-spunta>{{ c.nome }}</h3>
           <ul>
             <li v-for="(p, i) in c.pezzi" :key="p.chiave" v-spunta="(i % 4) * 0.08">
-              <button :aria-label="`Guarda e richiedi ${p.nome}, ${p.tipo}`" @click="apriPrenota({ pezzo: p })">
+              <button :aria-label="`Apri la scheda di ${p.nome}, ${p.tipo}`" @click="apriScheda(p)">
                 <span class="foto">
-                  <img v-if="!rotte.has(p.chiave)" :src="p.piccola" :srcset="p.misure" sizes="(max-width: 899px) 46vw, 300px" :alt="p.alt" width="560" height="700" loading="lazy" @error="rotte.add(p.chiave)" />
-                  <img v-else class="manca" :src="gomitolo" alt="Foto in arrivo" />
+                  <Foto v-if="!rotte.has(p.chiave)" :misure="p.misure" sizes="(max-width: 899px) 46vw, 300px"><img :src="p.piccola" :srcset="p.misure.jpg" sizes="(max-width: 899px) 46vw, 300px" :alt="p.alt" width="560" height="700" loading="lazy" @error="rotte.add(p.chiave)" /></Foto>
+                  <Foto v-else :misure="misureGomitolo"><img class="manca" :src="gomitolo" alt="Foto in arrivo" /></Foto>
                   <i v-if="p.fotoAI">Sfondo modificato con AI</i>
                 </span>
                 <span class="targhetta">{{ p.nome }}</span>
@@ -51,10 +52,12 @@ const vai = (anno) => document.getElementById(`anno-${anno}`).scrollIntoView({ b
 .prima { padding-top: clamp(30px, 5vw, 64px); }
 nav { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
 nav button { min-height: 48px; padding: 8px 22px; border-radius: 99px; border: 2px dashed var(--marrone); font: 600 1.15rem/1 var(--titoli); }
-nav button:hover { background: var(--marrone); color: var(--panna); border-style: solid; }
-h2 { font-size: clamp(4.2rem, 13vw, 10rem); line-height: 0.9; color: #c56a00; scroll-margin-top: 84px; }
-.prima h2 { margin-top: clamp(30px, 5vw, 60px); }
-.stagione { margin-top: clamp(26px, 3.6vw, 44px); }
+@media (hover: hover) and (pointer: fine) {
+  nav button:hover { background: var(--marrone); color: var(--panna); border-style: solid; }
+}
+h2 { font-size: clamp(2.05rem, 4.4vw, 3.4rem); color: var(--ruggine); scroll-margin-top: 84px; }
+.prima h2 { margin-top: clamp(30px, 4vw, 48px); }
+.stagione { margin-top: clamp(14px, 1.8vw, 22px); }
 .stagione + .stagione { margin-top: clamp(44px, 6vw, 76px); }
 h3 { font-size: clamp(1.7rem, 3.2vw, 2.5rem); }
 
@@ -63,20 +66,23 @@ ul { --giu: 30px; list-style: none; margin: 20px 0 0; padding: 0 0 var(--giu); d
 li { position: relative; }
 li:nth-child(even) { top: var(--giu); }
 li button { display: block; position: relative; width: 100%; padding-bottom: 18px; }
-.foto { display: block; position: relative; aspect-ratio: 4 / 5; border-radius: 24px; overflow: hidden; background: var(--giallo); }
+.foto { display: block; position: relative; aspect-ratio: 4 / 5; border-radius: 24px; overflow: hidden; background: var(--giallo); transition: scale 0.16s ease-out; }
+li button:active .foto { scale: 0.98; }
 .foto img { width: 100%; height: 100%; object-fit: cover; transition: scale 0.7s ease-out; }
 .foto .manca { object-fit: contain; padding: 22%; }
-.foto i { position: absolute; left: 10px; top: 10px; background: var(--panna); color: var(--scuro); font: 800 0.74rem/1.3 var(--testi); padding: 3px 9px; border-radius: 99px; }
-.targhetta { position: absolute; left: 16px; bottom: 0; max-width: calc(100% - 26px); background: var(--giallo); color: var(--scuro); font: 600 1.15rem/1.1 var(--titoli); padding: 10px 15px; border-radius: 10px; rotate: -2deg; transition: rotate 0.5s var(--molla), translate 0.5s var(--molla); }
+.foto i { position: absolute; left: 10px; top: 10px; background: var(--panna); color: var(--scuro); font: 800 0.75rem/1.3 var(--testi); padding: 3px 9px; border-radius: 99px; }
+.targhetta { position: absolute; left: 16px; bottom: 0; max-width: calc(100% - 26px); background: var(--giallo); color: var(--scuro); font: 600 1.15rem/1.1 var(--titoli); word-spacing: var(--respiro); padding: 10px 15px; border-radius: 10px; rotate: -2deg; transition: rotate 0.5s var(--molla), translate 0.5s var(--molla); }
 li:nth-child(even) .targhetta { rotate: 1.5deg; }
-li button:hover .foto img { scale: 1.05; }
-li button:hover .targhetta { rotate: 3deg; translate: 0 -6px; }
+@media (hover: hover) and (pointer: fine) {
+  li button:hover .foto img { scale: 1.05; }
+  li button:hover .targhetta { rotate: 3deg; translate: 0 -6px; }
+}
 li button:focus-visible { border-radius: 24px; }
 
 @media (max-width: 899px) { ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 14px; } }
 @media (max-width: 560px) {
   .foto { border-radius: 20px; }
-  .foto i { left: 8px; top: 8px; max-width: calc(100% - 16px); border-radius: 12px; text-align: left; font-size: 0.68rem; padding: 3px 8px; }
+  .foto i { left: 8px; top: 8px; max-width: calc(100% - 16px); border-radius: 12px; text-align: left; text-wrap: balance; padding: 3px 8px; }
   .targhetta { left: 10px; max-width: calc(100% - 18px); font-size: 1.05rem; padding: 9px 13px; }
 }
 </style>

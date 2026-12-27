@@ -31,7 +31,7 @@ onBeforeUnmount(() => io?.disconnect())
 </script>
 
 <template>
-  <div v-if="forma" ref="el" class="volo" :class="[forma.verso, { fermo }]" aria-hidden="true">
+  <div v-if="forma" ref="el" class="volo" :class="[forma.verso, tipo, { fermo }]" aria-hidden="true">
     <i v-for="(s, i) in pezzi" :key="i" :style="s">
       <svg viewBox="0 0 40 40"><path :d="forma.d" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" /></svg>
     </i>
@@ -41,6 +41,7 @@ onBeforeUnmount(() => io?.disconnect())
 <style scoped>
 /* Sfuma ogni pezzetto da solo: una maschera su tutta la sezione pesa a ogni fotogramma */
 .volo { --vela: 0.6; position: absolute; inset: 0; overflow: hidden; pointer-events: none; color: var(--accento); container-type: size; }
+.neve, .bolle { color: var(--panna); } /* neve e bolle gialle non si sono mai viste */
 i { position: absolute; top: 0; opacity: var(--vela); animation: cade linear infinite; }
 .su i { animation-direction: reverse; }
 svg { display: block; animation: ondeggia 3.6s ease-in-out infinite alternate; }
@@ -53,7 +54,7 @@ i:nth-child(odd) svg { animation-duration: 4.8s; animation-direction: alternate-
 .leggero-1 i:nth-child(n) svg { animation: none; }
 .leggero-2 .volo { display: none; }
 @media (prefers-reduced-motion: reduce) {
-  i { top: calc(8% + var(--n, 0) * 1%); }
+  i { top: 8%; }
   i:nth-child(3n) { top: 70%; }
   i:nth-child(3n + 1) { top: 40%; }
 }

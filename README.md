@@ -30,10 +30,10 @@ Tutto in `src/data/sito.json`:
 ## Aggiungere una collezione
 
 1. Metti le foto in `foto-originali/primavera/` (per esempio `margherita.jpg`).
-2. Lancia `npm run foto`: crea le versioni leggere in `public/foto/primavera/` e toglie i dati GPS.
+2. Lancia `npm run foto`: crea le versioni leggere in `public/foto/primavera/` (in AVIF, WebP e JPG: ogni browser prende la prima che sa leggere) e toglie i dati GPS.
 3. Crea `src/data/collezioni/primavera.json` copiando uno di quelli esistenti.
 
-Il sito la trova da solo: la aggiunge alla galleria con tutte le collezioni, al modulo di prenotazione, ai link in fondo e crea la sua pagina.
+Il sito la trova da solo: la aggiunge alla galleria con tutte le collezioni, ai link in fondo e crea la sua pagina.
 
 Nella pagina iniziale ci sono solo le collezioni dell'anno più recente ("Collezioni 2026"). Appena ne aggiungi una con `"anno": 2027` il titolo diventa "Collezioni 2027" e quelle del 2026 restano nella galleria.
 
@@ -56,13 +56,28 @@ Per ogni pezzo:
 | `foto` | Nome del file senza estensione |
 | `prezzo` | Un numero, per esempio `45`. Con `null` compare "Prezzo su richiesta" |
 | `materiali` | Gli `id` di `tessuti.json`: collegano la borsa all'enciclopedia |
+| `possibili` | Facoltativo: gli `id` dei tessuti con cui si può rifare la borsa. Compaiono nella scheda e nel passo "Filo", al posto di "Li scegliamo insieme" |
+| `cambia` | Che cosa si può scegliere: `["colore", "filo"]`, solo `["colore"]` oppure `[]`. Senza `"filo"` il percorso dice che la borsa si fa solo con il filo della foto; senza `"colore"` il passo del colore si salta |
+| `occasioni` | Per chi non sa scegliere: `giorni`, `sera`, `mare`, `regalo` (anche più di una) |
+| `porto` | Come si porta: `mano` oppure `spalla` |
+| `percorso` | `false` per lasciare il pezzo fuori dal percorso, come la pallina di Natale |
 | `fotoAI` | `true` per mostrare la scritta "Sfondo modificato con AI" (sui tessuti: "Foto modificata con AI") |
 
 La pagina iniziale mostra al massimo 4 pezzi per collezione, poi compare il link per vederli tutti. La galleria (`src/pagine/Collezioni.vue`) li mostra sempre tutti.
 
-### La prova colori
+### Che cosa succede quando si tocca una borsa
 
-I colori della sezione "Di che colore la vuoi?" stanno in `src/data/colori.json`: `nome` finisce nel messaggio di prenotazione, `hex` è il colore sullo schermo, `lana` quello della borsetta 3D. Per usare un'altra borsa metti il suo PNG senza sfondo in `foto-originali/colora/`, lancia `npm run foto` e cambia `foto` e `pezzo`.
+- **Nella pagina iniziale** la borsa entra nel percorso, già scelta, e la pagina scende lì. I pezzi con `"percorso": false` aprono la scheda.
+- **In Collezioni e in Tessuti** si apre la scheda (`src/componenti/Scheda.vue`): materiale, materiali possibili, colore e il bottone "Richiedi". Il bottone porta al percorso della pagina iniziale con la borsa già scelta, al primo passo ancora da decidere (`richiedi` in `src/lib/percorso.js`).
+- **"Fammi una domanda"**, in fondo a ogni pagina, apre il modulo che prepara un messaggio per WhatsApp. "Richiedi" nel menu e nella prima schermata porta invece al percorso guidato (`vaiAlPercorso` in `src/lib/percorso.js`). Il testo della fascia sta in `src/componenti/Piede.vue`.
+
+### Il percorso "Ti serve un aiuto a decidere la tua prossima borsetta?"
+
+Quattro passi: modello, colore, filo e richiesta. A ogni passo il filo fa un nodo, e toccando un nodo si torna indietro. Alla fine il messaggio per WhatsApp è già scritto. Chi non ha ancora un modello risponde a due domande e riceve due consigli: contano i campi `occasioni` e `porto` di ogni pezzo. Le scelte e le regole stanno in `src/lib/percorso.js`, l'aspetto in `src/componenti/Percorso.vue`.
+
+Prima del percorso c'è **Sei indeciso sul colore?** (`src/componenti/ProvaColori.vue`): la clutch a cui si cambia colore, con i colori divisi in gruppi. Il colore toccato lì si ritrova già scelto sulla borsa che si prende dopo, e il suo bottone entra nel percorso con borsa e colore già scelti. Sul telefono si vede un gruppo alla volta, con i nomi sotto ai gomitoli.
+
+I colori stanno in `src/data/colori.json`: `nome` finisce nel messaggio, `hex` è il colore sullo schermo, `lana` quello della borsetta 3D, `scena` il fondo che compare dietro alla clutch (scritto come `#662c26`; la scritta diventa chiara o scura da sola), `gruppo` dice sotto quale nome sta il gomitolo. I nomi dei gruppi e il loro ordine sono in `gruppi`, in cima al file. Una sola borsa cambia colore davvero (`pezzo`, oggi Panna), perché serve la foto senza sfondo; sulle altre compare un ritaglio del colore scelto, con i punti del tessuto indicato in `punti`. Per usare un'altra borsa metti il suo PNG senza sfondo in `foto-originali/colora/`, lancia `npm run foto` e cambia `foto` e `pezzo`.
 
 ### La borsetta 3D in apertura
 
@@ -78,6 +93,8 @@ Nella prima schermata la borsetta cresce un giro alla volta. Toccandola cambia c
 I colori che prende quando la tocchi sono quelli di `src/data/colori.json`, campo `lana`: versioni più smorzate di `hex`.
 
 Se un telefono non riesce a mostrare il 3D, al suo posto compare la foto di Panna.
+
+La grandezza si decide in `misura()`, dentro `src/componenti/Apertura.vue`: sui portatili la borsa è grande e copre un pezzo di "Domus", dai 1800 pixel in su (PC fissi) è più piccola per non finire sopra alle scritte.
 
 ### I cambi di sezione
 
@@ -118,6 +135,44 @@ Per farsi trovare prima, una volta sola:
 La cartella `foto-originali` resta solo sul tuo computer: conservane una copia.
 
 ## Novità
+
+### Update 1.2 (28 dicembre 2026)
+
+**Scegliere e richiedere una borsa**
+
+- Nella pagina iniziale c'è un percorso guidato in quattro passi: modello, colore, filo e richiesta. Alla fine il messaggio per WhatsApp è già scritto. Prende il posto di "Richiederla è facile come fare un nodo".
+- Chi non sa quale borsa scegliere risponde a due domande e riceve due consigli.
+- "Richiedi" nel menu, nella prima schermata e nelle schede porta sempre al percorso. Se borsa e colore sono già scelti, si riparte da lì.
+- In Collezioni e in Tessuti, toccando una borsa si apre la sua scheda: materiale, colori e bottone per richiederla.
+- In fondo a ogni pagina c'è "Hai qualche dubbio? Scrivimi!", con il bottone "Fammi una domanda".
+- Il numero WhatsApp e il profilo Instagram sono collegati: il messaggio si invia con un tocco.
+
+**Pagina iniziale**
+
+- "Sei indeciso sul colore?" prende il posto di "Di che colore la vuoi?": dietro alla clutch c'è il nome del colore in grande, cambia tutto lo sfondo e i dieci colori sono divisi in tre gruppi. Il colore provato viene proposto sulla borsa scelta dopo.
+- Nelle Collezioni 2026 le borse stanno a ventaglio e quella sotto al mouse viene avanti in 3D. Sul telefono viene avanti quella al centro. Un pezzo da solo si vede in grande, con la sua descrizione.
+- La borsetta 3D si forma in 3 secondi invece di 5. Sui portatili è grande e copre un pezzo di "Domus", sui PC fissi sta tra le due scritte.
+- Tolta la sezione "Di che filo è fatta?": i tessuti stanno nella loro pagina.
+
+**Menu e telefono**
+
+- Il gomitolo piccolo con la scritta "Domus" entra nella barra appena la scritta grande esce dallo schermo.
+- Sui telefoni, da quel momento, le tre voci diventano un menu ad hamburger.
+- "Come si richiede" ora si chiama "Aiutami a scegliere" e si vede anche sul telefono.
+- Sul telefono i colori si vedono un gruppo alla volta, con il nome sotto a ognuno.
+- I bottoni rispondono subito al tocco, e col telefono girato di lato niente finisce sotto la tacca.
+
+**Aspetto**
+
+- Colori nuovi per Estate (verde acqua) e Accessori invernali (verde scuro). Neve e bolle ora si vedono.
+- In Collezioni gli anni sono scritti più piccoli, così le borse si vedono prima.
+- Nei Tessuti non c'è più la lente: toccando un campione si apre la foto grande.
+
+**Dietro le quinte**
+
+- Ogni foto c'è in tre formati (AVIF, WebP e JPG, o PNG se è senza sfondo) e il browser sceglie il più leggero che sa leggere. Li crea `npm run foto`.
+- Nei file delle collezioni ci sono campi nuovi: `possibili`, `cambia`, `occasioni`, `porto` e `percorso`.
+- Tolti il vecchio elenco delle borse nella finestra dei messaggi e le parti di codice che non servivano più.
 
 ### Versione 1.1 (24 dicembre 2026)
 

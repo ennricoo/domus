@@ -7,6 +7,10 @@ dist/
 # Online vanno solo quelle leggere in public/foto. Tienine una copia da parte!
 /foto-originali/
 
+# Immagini della palette: promemoria, il sito non le usa
+/palette-domus.png
+/palette-domus-proposta.png
+
 # Password e chiavi, se un giorno serviranno
 .env
 .env.*

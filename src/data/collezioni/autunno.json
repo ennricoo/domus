@@ -13,9 +13,12 @@
       "nome": "Ciliegia",
       "tipo": "Zainetto",
       "foto": "ciliegia",
-      "alt": "Zainetto rosso all'uncinetto con patta intrecciata e chiusura dorata",
+      "alt": "Zainetto rosso all’uncinetto con patta intrecciata e chiusura dorata",
       "descrizione": "Rosso ciliegia, patta a intreccio e una chiusura dorata che fa clac. Si porta in spalla e lascia le mani libere.",
       "materiali": ["lycra"],
+      "cambia": ["colore"],
+      "occasioni": ["giorni", "regalo"],
+      "porto": "spalla",
       "prezzo": null
     },
     {
@@ -26,6 +29,9 @@
       "alt": "Borsa a sacchetto con riflessi viola, verdi e oro, tenuta su una mano",
       "descrizione": "Da lontano sembra nera. Poi la luce si muove e spuntano viola, verde e oro. Si chiude tirando i lacci.",
       "materiali": [],
+      "cambia": ["colore", "filo"],
+      "occasioni": ["sera", "giorni"],
+      "porto": "mano",
       "prezzo": null
     },
     {
@@ -36,6 +42,9 @@
       "alt": "Borsa a nodo color terracotta con maglie grosse",
       "descrizione": "Un manico lungo, uno corto: infili il primo nel secondo e la borsa si chiude da sola. Niente zip, niente bottoni.",
       "materiali": [],
+      "cambia": ["colore", "filo"],
+      "occasioni": ["giorni", "regalo"],
+      "porto": "mano",
       "prezzo": null,
       "fotoAI": true
     },
@@ -44,9 +53,12 @@
       "nome": "Bosco",
       "tipo": "Clutch",
       "foto": "bosco",
-      "alt": "Clutch verde scuro all'uncinetto con manico integrato",
+      "alt": "Clutch verde scuro all’uncinetto con manico integrato",
       "descrizione": "Verde come il sottobosco, con il manico nascosto nel bordo. Si impugna e si esce.",
       "materiali": ["cordino-piatto"],
+      "cambia": ["colore", "filo"],
+      "occasioni": ["sera"],
+      "porto": "mano",
       "prezzo": null,
       "fotoAI": true
     }

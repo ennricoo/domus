@@ -1,16 +1,18 @@
 {
   "pezzo": "estate/panna",
   "foto": "panna",
+  "punti": "lycra",
+  "gruppi": ["Sta con tutto", "Si fa notare", "Delicata"],
   "colori": [
-    { "nome": "panna", "hex": "#f7e2b6", "lana": "#ebdcc0" },
-    { "nome": "rosso ciliegia", "hex": "#d01c2e", "lana": "#9c3f40" },
-    { "nome": "rosa", "hex": "#f58fb6", "lana": "#d2a29b" },
-    { "nome": "giallo", "hex": "#ffc02b", "lana": "#cfa14e" },
-    { "nome": "arancio", "hex": "#f28a1a", "lana": "#bd7443" },
-    { "nome": "verde bosco", "hex": "#2f7a5b", "lana": "#5c7563" },
-    { "nome": "azzurro", "hex": "#6bb7e3", "lana": "#8ba6b5" },
-    { "nome": "lilla", "hex": "#b79be0", "lana": "#a497b4" },
-    { "nome": "marrone", "hex": "#8a4b32", "lana": "#7d5442" },
-    { "nome": "nero", "hex": "#3a3638", "lana": "#48433f" }
+    { "nome": "panna", "gruppo": "Sta con tutto", "hex": "#f7e2b6", "lana": "#ebdcc0", "scena": "#ffb813" },
+    { "nome": "rosso ciliegia", "gruppo": "Si fa notare", "hex": "#d01c2e", "lana": "#9c3f40", "scena": "#ffc4d2" },
+    { "nome": "rosa", "gruppo": "Si fa notare", "hex": "#f58fb6", "lana": "#d2a29b", "scena": "#8c1f33" },
+    { "nome": "giallo", "gruppo": "Si fa notare", "hex": "#ffc02b", "lana": "#cfa14e", "scena": "#a5d8ec" },
+    { "nome": "arancio", "gruppo": "Si fa notare", "hex": "#f28a1a", "lana": "#bd7443", "scena": "#1d5557" },
+    { "nome": "verde bosco", "gruppo": "Delicata", "hex": "#2f7a5b", "lana": "#5c7563", "scena": "#ffbfa3" },
+    { "nome": "azzurro", "gruppo": "Delicata", "hex": "#6bb7e3", "lana": "#8ba6b5", "scena": "#f19301" },
+    { "nome": "lilla", "gruppo": "Delicata", "hex": "#b79be0", "lana": "#a497b4", "scena": "#1f4f3d" },
+    { "nome": "marrone", "gruppo": "Sta con tutto", "hex": "#8a4b32", "lana": "#7d5442", "scena": "#b9e0d2" },
+    { "nome": "nero", "gruppo": "Sta con tutto", "hex": "#3a3638", "lana": "#48433f", "scena": "#ffe08f" }
   ]
 }

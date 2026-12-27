@@ -1,6 +1,9 @@
 // Prende le foto da  foto-originali/<id-collezione>/<nome>.jpg
-// e crea le versioni leggere in  public/foto/<id-collezione>/<nome>.webp  (grande),  <nome>-m.webp  (media) e  <nome>-p.webp  (piccola).
+// e crea le versioni leggere in  public/foto/<id-collezione>/ :  <nome>  (grande),  <nome>-m  (media) e  <nome>-p  (piccola).
+// Ogni versione esce in tre formati: AVIF, WebP e JPG. Il browser prende il primo che sa leggere (vedi src/componenti/Foto.vue).
+// Le immagini senza sfondo (cartella "colora" e gomitolo.png) al posto del JPG hanno il PNG, che tiene la trasparenza.
 // I metadati (posizione GPS compresa) vengono tolti.
+import { existsSync } from 'node:fs'
 import { readdir, mkdir } from 'node:fs/promises'
 import { join, parse } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -27,6 +30,16 @@ async function grigio(file) {
   return sharp(data, { raw: info })
 }
 
+async function salva(foto, file, trasparente, qualita = 76) {
+  await Promise.all([
+    foto.clone().avif({ quality: qualita - 24, effort: 5 }).toFile(`${file}.avif`),
+    foto.clone().webp({ quality: qualita, effort: 6 }).toFile(`${file}.webp`),
+    trasparente
+      ? foto.clone().png({ palette: true, quality: 90, effort: 9 }).toFile(`${file}.png`)
+      : foto.clone().jpeg({ quality: qualita + 2, mozjpeg: true }).toFile(`${file}.jpg`),
+  ])
+}
+
 for (const cartella of await readdir(origine, { withFileTypes: true })) {
   if (!cartella.isDirectory()) continue
   await mkdir(join(uscita, cartella.name), { recursive: true })
@@ -35,14 +48,25 @@ for (const cartella of await readdir(origine, { withFileTypes: true })) {
     const nome = parse(file).name
     if (nome.endsWith('-ritaglio')) continue // borse senza sfondo: tenute da parte, il sito non le usa
     const percorso = join(origine, cartella.name, file)
-    const foto = cartella.name === 'colora' ? sharp(await (await grigio(percorso)).png().toBuffer()) : sharp(percorso).rotate()
+    const colora = cartella.name === 'colora'
+    // Si parte da una copia già ridotta: gli originali enormi si aprono una volta sola
+    const { data, info } = await (colora ? await grigio(percorso) : sharp(percorso).rotate().flatten({ background: '#fff' }))
+      .resize({ width: 1100, withoutEnlargement: true }).toColourspace('srgb').raw().toBuffer({ resolveWithObject: true })
+    const foto = sharp(data, { raw: { width: info.width, height: info.height, channels: info.channels } })
     const base = join(uscita, cartella.name, nome)
-    const salva = (width, quality, coda) => foto.clone().resize({ width, withoutEnlargement: true }).webp({ quality, effort: 6 }).toFile(`${base}${coda}.webp`)
-    await salva(1100, 76, '')
-    if (cartella.name !== 'colora') {
-      if (cartella.name !== 'tessuti') await salva(820, 76, '-m')
-      await salva(560, 74, '-p')
+    const lavori = [salva(foto, base, colora)]
+    if (!colora) {
+      if (cartella.name !== 'tessuti') lavori.push(salva(foto.clone().resize({ width: 820, withoutEnlargement: true }), `${base}-m`))
+      lavori.push(salva(foto.clone().resize({ width: 560, withoutEnlargement: true }), `${base}-p`, false, 74))
     }
+    await Promise.all(lavori)
     console.log(`ok  ${cartella.name}/${nome}`)
   }
+}
+
+// Il gomitolo del marchio sta fuori dalle cartelle
+const gomitolo = join(origine, 'gomitolo.png')
+if (existsSync(gomitolo)) {
+  await salva(sharp(gomitolo).resize({ width: 420, withoutEnlargement: true }), join(radice, 'public', 'gomitolo'), true, 82)
+  console.log('ok  gomitolo')
 }

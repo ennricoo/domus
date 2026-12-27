@@ -4,9 +4,9 @@
   "ordine": 2,
   "anno": 2026,
   "titolo": "Estate, con il mare a tracolla",
-  "testo": "Conchiglie, onde e colori da portare in spiaggia, ma anche all'aperitivo.",
+  "testo": "Conchiglie, onde e colori da portare in spiaggia, ma anche all’aperitivo.",
   "animazione": "bolle",
-  "colori": { "fondo": "#ffe08f", "testo": "#662c26", "accento": "#f19301" },
+  "colori": { "fondo": "#9fd8d3", "testo": "#662c26", "accento": "#ffb813" },
   "pezzi": [
     {
       "id": "conchiglia",
@@ -16,6 +16,9 @@
       "alt": "Borsetta rosa a forma di conchiglia con tracolla azzurra",
       "descrizione": "Una conchiglia rosa con la spirale in rilievo e la tracolla azzurra. Da sola fa già vacanza.",
       "materiali": [],
+      "cambia": ["colore"],
+      "occasioni": ["mare", "regalo"],
+      "porto": "spalla",
       "prezzo": null
     },
     {
@@ -26,6 +29,9 @@
       "alt": "Borsetta a ventaglio bianca e blu con catena azzurra e fiore",
       "descrizione": "Bianco e blu mescolati come le onde, catena color acqua e un fiore appuntato sopra.",
       "materiali": [],
+      "cambia": ["colore"],
+      "occasioni": ["mare", "sera"],
+      "porto": "spalla",
       "prezzo": null
     },
     {
@@ -36,6 +42,9 @@
       "alt": "Borsa a spalla color panna con righe dorate",
       "descrizione": "Panna con strisce dorate, come la sabbia alle sette di sera. Morbida, da tenere sulla spalla.",
       "materiali": [],
+      "cambia": ["colore", "filo"],
+      "occasioni": ["giorni", "mare"],
+      "porto": "spalla",
       "prezzo": null,
       "fotoAI": true
     },
@@ -45,8 +54,11 @@
       "tipo": "Clutch",
       "foto": "panna",
       "alt": "Clutch color panna su fondo verde acqua",
-      "descrizione": "Color panna, punti grandi e regolari, manico nel bordo. Va con tutto quello che hai già nell'armadio.",
+      "descrizione": "Color panna, punti grandi e regolari, manico nel bordo. Va con tutto quello che hai già nell’armadio.",
       "materiali": ["lycra"],
+      "cambia": ["colore", "filo"],
+      "occasioni": ["sera", "giorni", "regalo"],
+      "porto": "mano",
       "prezzo": null
     }
   ]

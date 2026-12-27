@@ -258,7 +258,7 @@ async function fodera() {
   return { g, base: C * 3, riga: C * 6, righe: R }
 }
 
-const DURATA = 5
+const DURATA = 3
 const VOLO = 0.24 // quanto dura il viaggio di un pezzetto, in frazione della durata
 const IN_VOLO = 0.08 // quanti pezzetti arrivano volando: gli altri spuntano al loro posto
 const PANNA = '#ebdcc0'

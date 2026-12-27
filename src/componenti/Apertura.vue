@@ -2,15 +2,19 @@
 // La prima schermata: sotto al nome una borsetta in 3D cresce un giro alla volta. Il modello è in lib/borsa3d.js.
 // Si gira trascinandola, se la tocchi salta e cambia colore.
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { useRouter } from 'vue-router'
 import gsap from 'gsap'
 import dati from '../data/colori.json'
-import { gomitolo, sito } from '../lib/dati'
+import { gomitolo, misureGomitolo, sito } from '../lib/dati'
 import { calma } from '../lib/movimento'
 import { livello } from '../lib/potenza'
-import { apriPrenota, prenota } from '../lib/prenota'
+import { richiedi, scelte, vaiAlPercorso } from '../lib/percorso'
+import { prenota } from '../lib/prenota'
+import Foto from './Foto.vue'
 
 const props = defineProps({ pezzo: { type: Object, required: true } })
 const { colori } = dati
+const router = useRouter()
 const scena = ref()
 const titolo = ref()
 const palla = ref() // il gomitolo al posto della O
@@ -40,9 +44,16 @@ function misura() {
     // Di tre quarti la borsa sporge di più a destra e verso il basso: il centro è spostato un filo per farla sembrare in mezzo
     borsa.misura(w, h, { cx: w * 0.488, cy: sotto + (fondo - sotto) * 0.495, largo: w, alto: fondo - sotto })
   } else {
-    // La borsa sta davanti al nome e ne copre un pezzetto
+    // Portatili: la borsa è grande, sta davanti al nome e ne copre un pezzo. Con 940 non tocca le scritte ai lati
     const alto = h - sotto + t.offsetHeight * 0.46
-    borsa.misura(w, h, { cx: w / 2, cy: h - alto * 0.565, largo: w * 0.57, alto })
+    let largo = Math.min(w * 0.57, 940)
+    let vera = alto
+    if (w >= 1800) { // PC fissi: è più piccola, sta tra le due scritte e resta appoggiata in basso
+      const [prima, dopo] = piede.value.children
+      largo = Math.min(w * 0.57, dopo.offsetLeft - prima.offsetLeft - prima.offsetWidth - 24)
+      vera = Math.min(alto, (largo / 9.9) * 6.2)
+    }
+    borsa.misura(w, h, { cx: w / 2, cy: h - vera * 0.565, largo, alto })
   }
   if (calma || livello.value >= 2) borsa.fotogramma(0)
 }
@@ -166,6 +177,7 @@ onMounted(async () => {
   ro = new ResizeObserver(misura)
   ro.observe(scena.value)
   ro.observe(titolo.value)
+  ro.observe(piede.value.firstElementChild)
   if (calma) {
     Object.assign(borsa.stato, { t: 1, onda: 1, giro: -0.46 })
     finita.value = true
@@ -201,13 +213,14 @@ onBeforeUnmount(() => {
   if (borsa) gsap.killTweensOf(borsa.stato)
   borsa?.chiudi()
 })
-const prenotala = () => apriPrenota(toccata.value ? { pezzo: props.pezzo, nota: `La vorrei in color ${colore.value}.` } : {})
+// Chi ha cambiato colore a questa borsa la ritrova già scelta nel percorso, a meno che lì non ne abbia già presa un'altra
+const prenotala = () => (toccata.value && !scelte.chiave ? richiedi(router, props.pezzo, { colore: colore.value }) : vaiAlPercorso(router))
 </script>
 
 <template>
   <section ref="scena" class="apertura">
-    <h1 ref="titolo"><span class="solo">{{ sito.nome }}, borse all’uncinetto fatte a mano</span><span class="nome" aria-hidden="true"><i v-for="(x, i) in sito.nome" :key="i" :class="{ rotola: x === 'o' }" :style="{ '--i': i }"><img v-if="x === 'o'" :ref="(e) => (palla = e)" :src="gomitolo" alt="" width="420" height="420" /><template v-else>{{ x }}</template></i></span><span class="cosa" aria-hidden="true">Borse all’uncinetto</span></h1>
-    <img v-if="niente3d" class="riserva" :src="pezzo.grande" :alt="pezzo.alt" />
+    <h1 ref="titolo"><span class="solo">{{ sito.nome }}, borse all’uncinetto fatte a mano</span><span class="nome" aria-hidden="true"><i v-for="(x, i) in sito.nome" :key="i" :class="{ rotola: x === 'o' }" :style="{ '--i': i }"><Foto v-if="x === 'o'" :misure="misureGomitolo"><img :ref="(e) => (palla = e)" :src="gomitolo" alt="" width="420" height="420" /></Foto><template v-else>{{ x }}</template></i></span><span class="cosa" aria-hidden="true">Borse all’uncinetto</span></h1>
+    <Foto v-if="niente3d" :misure="pezzo.misure" sizes="(max-width: 899px) 100vw, 56vw"><img class="riserva" :src="pezzo.grande" :srcset="pezzo.misure.jpg" sizes="(max-width: 899px) 100vw, 56vw" :alt="pezzo.alt" /></Foto>
     <canvas
       v-else ref="tela" role="img" :aria-label="`${pezzo.nome}, ${pezzo.tipo.toLowerCase()} all’uncinetto, in 3D`"
       @pointerdown="prendi" @pointermove="tira" @pointerup="lascia" @pointercancel="lascia" @pointerleave="mouse.x = mouse.y = 0"

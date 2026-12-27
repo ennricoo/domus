@@ -3,6 +3,9 @@ import { onBeforeUnmount, onMounted } from 'vue'
 
 export const calma = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
+// Porta la pagina fino a una sezione, per esempio scendi('#percorso')
+export const scendi = (dove) => document.querySelector(dove)?.scrollIntoView({ behavior: calma ? 'auto' : 'smooth' })
+
 // v-spunta: l'elemento entra con un rimbalzo quando arriva sullo schermo. Il valore è il ritardo in secondi.
 const guardiano = new IntersectionObserver(
   (voci) => {
@@ -26,7 +29,7 @@ export const spunta = {
 
 let ultimo = -1000
 addEventListener('scroll', () => (ultimo = performance.now()), { passive: true })
-const staScorrendo = () => performance.now() - ultimo < 250
+export const staScorrendo = () => performance.now() - ultimo < 250
 
 // Segue lo scorrimento, ma lavora solo finché serve. fn riceve quanto dista l'elemento dalla cima dello schermo e quanto è alto,
 // e risponde true se deve ancora muoversi. Le posizioni si misurano solo quando cambia l'impaginazione: farlo a ogni fotogramma rallenta.
@@ -67,16 +70,21 @@ export function seguiScroll(elemento, fn) {
   })
 }
 
-// Esegue fn ogni tot millisecondi, solo mentre l'elemento è sullo schermo e nessuno sta scorrendo.
+// Esegue fn ogni tot millisecondi, solo mentre dell'elemento si vede più di metà e nessuno sta scorrendo.
+// Se è più alto dello schermo, la metà si conta sullo schermo: altrimenti col telefono di lato non partirebbe mai.
 export function ogniTanto(elemento, ms, fn) {
   let id
+  let acceso = false
   let osserva
   onMounted(() => {
     if (calma) return
     osserva = new IntersectionObserver(([v]) => {
+      const siVede = v.intersectionRect.height > Math.min(v.boundingClientRect.height, v.rootBounds?.height ?? innerHeight) / 2
+      if (siVede === acceso) return
+      acceso = siVede
       clearInterval(id)
-      if (v.isIntersecting) id = setInterval(() => staScorrendo() || document.hidden || fn(), ms)
-    })
+      if (acceso) id = setInterval(() => staScorrendo() || document.hidden || fn(), ms)
+    }, { threshold: Array.from({ length: 21 }, (_, i) => i / 20) })
     osserva.observe(elemento.value)
   })
   onBeforeUnmount(() => {

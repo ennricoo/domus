@@ -34,6 +34,7 @@ const router = createRouter({
   ],
   scrollBehavior(to, from, salvata) {
     if (salvata) return salvata
+    if (to.query.a === 'percorso') return { el: '#percorso', top: 94, behavior: 'instant' } // si arriva da "Richiedi", dietro al sipario
     if (to.query.a) return { el: `#${CSS.escape(to.query.a)}`, top: 60, behavior: calma ? 'auto' : 'smooth' }
     if (to.name === 'tessuti' && from.name === 'tessuti') return false
     return { top: 0 }

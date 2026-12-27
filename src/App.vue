@@ -4,7 +4,8 @@ import Testata from './componenti/Testata.vue'
 import Piede from './componenti/Piede.vue'
 import Prenota from './componenti/Prenota.vue'
 import Scorrimento from './componenti/Scorrimento.vue'
-import { gomitolo } from './lib/dati'
+import Foto from './componenti/Foto.vue'
+import { gomitolo, misureGomitolo } from './lib/dati'
 import { sipario } from './lib/sipario'
 
 const telo = ref()
@@ -21,7 +22,7 @@ onMounted(() => (sipario.el = telo.value))
   <Piede />
   <Prenota />
   <Scorrimento />
-  <div ref="telo" class="sipario" aria-hidden="true"><img :src="gomitolo" alt="" width="180" height="180" /></div>
+  <div ref="telo" class="sipario" aria-hidden="true"><Foto :misure="misureGomitolo"><img :src="gomitolo" alt="" width="180" height="180" /></Foto></div>
 </template>
 
 <style scoped>

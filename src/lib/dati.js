@@ -6,6 +6,12 @@ import tuttiITessuti from '../data/tessuti.json'
 const file = import.meta.glob('../data/collezioni/*.json', { eager: true, import: 'default' })
 const base = import.meta.env.BASE_URL
 
+// Ogni foto c'è in tre formati: AVIF, WebP e, per chi non legge gli altri due, JPG. Li crea "npm run foto", li sceglie Foto.vue
+const formati = (crea) => ({ avif: crea('avif'), webp: crea('webp'), jpg: crea('jpg') })
+
+// Le stesse foto in tre grandezze: "foto" è cartella/nome
+const misure = (foto) => formati((f) => ['-p 560w', '-m 820w', ' 1100w'].map((m) => `${base}foto/${foto}${m.replace(' ', `.${f} `)}`).join(', '))
+
 export const collezioni = Object.values(file)
   .sort((a, b) => b.anno - a.anno || (a.ordine ?? 99) - (b.ordine ?? 99)) // prima gli anni più recenti
   .map((c) => ({
@@ -14,9 +20,9 @@ export const collezioni = Object.values(file)
       ...p,
       collezione: c.id,
       chiave: `${c.id}/${p.id}`,
-      grande: `${base}foto/${c.id}/${p.foto}.webp`,
-      piccola: `${base}foto/${c.id}/${p.foto}-p.webp`,
-      misure: ['-p 560w', '-m 820w', ' 1100w'].map((m) => `${base}foto/${c.id}/${p.foto}${m.replace(' ', '.webp ')}`).join(', '),
+      grande: `${base}foto/${c.id}/${p.foto}.jpg`,
+      piccola: `${base}foto/${c.id}/${p.foto}-p.jpg`,
+      misure: misure(`${c.id}/${p.foto}`),
     })),
   }))
 
@@ -29,14 +35,19 @@ export const { anno: annoNuovo, collezioni: nuove } = anni[0]
 export const pezzi = collezioni.flatMap((c) => c.pezzi)
 export { sito }
 
+const tutti = tuttiITessuti.map((t) => (t.foto ? { ...t, grande: formati((f) => `${base}foto/tessuti/${t.foto}.${f}`), piccola: formati((f) => `${base}foto/tessuti/${t.foto}-p.${f}`) } : t))
 // Nell'enciclopedia entrano solo i tessuti con una foto vera (campo "foto").
-export const tessuti = tuttiITessuti
-  .filter((t) => t.foto)
-  .map((t) => ({ ...t, grande: `${base}foto/tessuti/${t.foto}.webp`, piccola: `${base}foto/tessuti/${t.foto}-p.webp` }))
+export const tessuti = tutti.filter((t) => t.foto)
 
 export const trovaTessuto = (id) => tessuti.find((t) => t.id === id)
+// Il nome si scrive anche per i tessuti ancora senza foto
+export const nomeTessuto = (id) => tutti.find((t) => t.id === id)?.nome ?? id
+// I materiali con cui si può fare una borsa: campo "possibili" del pezzo
+export const possibiliDi = (pezzo) => (pezzo?.possibili ?? []).map((id) => tutti.find((t) => t.id === id)).filter(Boolean)
 export const pezziCon = (id) => pezzi.filter((p) => p.materiali?.includes(id))
-export const gomitolo = `${base}gomitolo.webp`
+// Il gomitolo non ha sfondo: al posto del JPG c'è il PNG
+export const gomitolo = `${base}gomitolo.png`
+export const misureGomitolo = { avif: `${base}gomitolo.avif`, webp: `${base}gomitolo.webp` }
 
 export const numeroWhatsapp = String(sito.whatsapp ?? '').replace(/\D/g, '')
 export const linkWhatsapp = (testo) =>

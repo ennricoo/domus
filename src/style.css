@@ -6,16 +6,23 @@
   --scuro: #4a1d18;
   --burro: #ffe08f;
   --panna: #fff3d6;
+  --ruggine: #9e4c00; /* l'arancio per scrivere: su panna e burro si legge */
   /* Margine laterale: barra, apertura e sezioni iniziano sulla stessa linea */
-  --lato: max(5vw, 18px, calc((100% - 1240px) / 2));
+  --lato: max(var(--bordi), calc((100% - 1240px) / 2));
+  /* Col telefono girato di lato niente finisce sotto la tacca */
+  --tacca: max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+  --bordi: max(5vw, 18px, var(--tacca));
   --titoli: 'DynaPuff Variable', 'Comic Sans MS', system-ui, sans-serif;
   --testi: 'Nunito Variable', system-ui, sans-serif;
+  --respiro: 0.14em; /* spazio in più tra le parole: DynaPuff in piccolo le attacca */
+  /* I fili dei gomitoli colorati. Sono un disegno e non una sfumatura a spicchi, che alla prima comparsa bloccava lo scorrimento */
+  --fili: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill='%234a1d18' fill-opacity='.2' d='M20 20L30.3 -8.2 33.2 -7zM20 20L40.8 -1.6 43 0.7zM20 20L47.8 8.8 48.8 11.7zM20 20L50 21 49.7 24.2zM20 20L47 33.2 45.4 35.9zM20 20L39.3 43 36.8 44.9zM20 20L28.3 48.8 25.2 49.5zM20 20L15.8 49.7 12.7 49.1zM20 20L4.1 45.4 1.5 43.6zM20 20L-4.9 36.8 -6.5 34.1zM20 20L-9.5 25.2 -9.9 22.1zM20 20L-9.1 12.7 -8.2 9.7zM20 20L-3.6 1.5 -1.6 -0.8zM20 20L5.9 -6.5 8.8 -7.8zM20 20L17.9 -9.9 21 -10z'/%3E%3C/svg%3E");
   --molla: cubic-bezier(0.34, 1.56, 0.64, 1);
   color-scheme: light;
 }
 
 * { box-sizing: border-box; min-width: 0; }
-html { scroll-padding-top: 64px; }
+html { scroll-padding-top: 64px; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; } /* col telefono girato i testi non si ingrandiscono da soli */
 body {
   margin: 0;
   background: var(--giallo);
@@ -28,11 +35,15 @@ img { display: block; max-width: 100%; }
 h1, h2, h3 { font-family: var(--titoli); font-weight: 650; line-height: 1.06; margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
 h1 { font-size: clamp(2.35rem, 5.6vw, 4.4rem); }
 h2 { font-size: clamp(2.15rem, 5.4vw, 4.6rem); }
-h3 { font-size: 1.45rem; }
+h3 { font-size: 1.45rem; word-spacing: var(--respiro); }
 p { margin: 0; text-wrap: pretty; }
 button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; background: none; border: 0; padding: 0; }
 a { color: inherit; }
+/* Col dito: risposta subito, senza aspettare un secondo tocco, e tenendo premuto non si seleziona la scritta */
+a, button { touch-action: manipulation; }
+button, .bottone { user-select: none; -webkit-user-select: none; }
+dialog { overscroll-behavior: contain; } /* in fondo a una scheda non scorre la pagina sotto */
 :focus-visible { outline: 3px solid currentColor; outline-offset: 4px; border-radius: 10px; }
 
 /* Col mouse la barra della pagina la disegna componenti/Scorrimento.vue. Qui sotto quella delle schede che si aprono sopra */
@@ -41,7 +52,7 @@ a { color: inherit; }
   dialog { scrollbar-width: thin; scrollbar-color: var(--panna) transparent; }
 }
 
-.fascia { position: relative; padding: clamp(46px, min(8vw, 10svh), 112px) max(5vw, 18px); }
+.fascia { position: relative; padding: clamp(46px, min(8vw, 10svh), 112px) var(--bordi); }
 .dentro { max-width: 1240px; margin-inline: auto; }
 .intro { max-width: 34em; font-size: 1.12rem; margin-top: 14px; }
 
@@ -57,6 +68,7 @@ a { color: inherit; }
   background: var(--marrone);
   color: var(--panna);
   font: 600 1.08rem/1.1 var(--titoli);
+  word-spacing: var(--respiro);
   text-decoration: none;
   text-align: center;
   position: relative;
@@ -71,12 +83,15 @@ a { color: inherit; }
   opacity: 0.55;
   transition: inset 0.35s var(--molla);
 }
-.bottone:hover { transform: rotate(-2deg) scale(1.05); }
-.bottone:hover::after { inset: 8px; }
+/* Gli effetti del mouse solo dove c'è un mouse: col dito resterebbero accesi dopo il tocco */
+@media (hover: hover) and (pointer: fine) {
+  .bottone:hover { transform: rotate(-2deg) scale(1.05); }
+  .bottone:hover::after { inset: 8px; }
+  .collega:hover { text-decoration-style: solid; }
+}
 .bottone:active { transform: scale(0.93, 0.86); transition-duration: 0.08s; }
 .bottone.chiaro { background: var(--giallo); color: var(--scuro); }
-.collega { font-weight: 800; text-underline-offset: 5px; text-decoration-thickness: 2px; text-decoration-style: dashed; }
-.collega:hover { text-decoration-style: solid; }
+.collega { font-weight: 800; text-decoration: underline dashed 2px; text-underline-offset: 5px; }
 
 /* Comparsa con rimbalzo. Un filo di opacità, che non si vede, fa preparare il disegno prima: da 0 il browser aspetterebbe lo scorrimento */
 .spunta { opacity: 0.01; will-change: transform, opacity; transform: translateY(46px) rotate(-2.5deg) scale(0.95); }
