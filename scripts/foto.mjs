@@ -1,6 +1,7 @@
 // Prende le foto da  foto-originali/<id-collezione>/<nome>.jpg
 // e crea le versioni leggere in  public/foto/<id-collezione>/ :  <nome>  (grande),  <nome>-m  (media) e  <nome>-p  (piccola).
 // Ogni versione esce in tre formati: AVIF, WebP e JPG. Il browser prende il primo che sa leggere (vedi src/componenti/Foto.vue).
+// Dei tessuti la grande esce solo in WebP: sul sito si vede la piccola, la grande serve alla sitemap per Google.
 // Le immagini senza sfondo (cartella "colora" e gomitolo.png) al posto del JPG hanno il PNG, che tiene la trasparenza.
 // I metadati (posizione GPS compresa) vengono tolti.
 import { existsSync } from 'node:fs'
@@ -54,9 +55,10 @@ for (const cartella of await readdir(origine, { withFileTypes: true })) {
       .resize({ width: 1100, withoutEnlargement: true }).toColourspace('srgb').raw().toBuffer({ resolveWithObject: true })
     const foto = sharp(data, { raw: { width: info.width, height: info.height, channels: info.channels } })
     const base = join(uscita, cartella.name, nome)
-    const lavori = [salva(foto, base, colora)]
+    const tessuto = cartella.name === 'tessuti'
+    const lavori = [tessuto ? foto.clone().webp({ quality: 76, effort: 6 }).toFile(`${base}.webp`) : salva(foto, base, colora)]
     if (!colora) {
-      if (cartella.name !== 'tessuti') lavori.push(salva(foto.clone().resize({ width: 820, withoutEnlargement: true }), `${base}-m`))
+      if (!tessuto) lavori.push(salva(foto.clone().resize({ width: 820, withoutEnlargement: true }), `${base}-m`))
       lavori.push(salva(foto.clone().resize({ width: 560, withoutEnlargement: true }), `${base}-p`, false, 74))
     }
     await Promise.all(lavori)

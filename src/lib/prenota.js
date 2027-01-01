@@ -1,34 +1,29 @@
 import { reactive } from 'vue'
 import { collezioni, nomeTessuto } from './dati'
 
-// La finestra ha due viste: "scheda" racconta la borsa e fa scegliere colore e materiale, "modulo" prepara il messaggio.
-// Senza una borsa (chiave vuota) il modulo serve a fare una domanda. viste = colore e materiale sono stati davvero mostrati, e vanno nel messaggio.
-export const prenota = reactive({ aperta: false, vista: 'modulo', viste: false, chiave: '', colore: '', filo: '', nota: '', volta: 0 })
+// La finestra con la scheda di una borsa. chiave = quale borsa, volta = quante volte si è aperta
+export const prenota = reactive({ aperta: false, chiave: '', volta: 0 })
+export const apriScheda = (pezzo) => Object.assign(prenota, { aperta: true, chiave: pezzo.chiave, volta: prenota.volta + 1 })
 
-export function apriPrenota({ pezzo = null, colore = '', filo = '', nota = '', viste = !!(colore || filo) } = {}) {
-  Object.assign(prenota, { aperta: true, vista: 'modulo', viste, chiave: pezzo?.chiave ?? '', colore, filo, nota, volta: prenota.volta + 1 })
-}
-export function apriScheda(pezzo) {
-  apriPrenota({ pezzo, viste: true })
-  prenota.vista = 'scheda'
-}
-export const apriDomanda = () => apriPrenota()
-
-export function collezioneDi(pezzo) {
+function collezioneDi(pezzo) {
   const c = collezioni.find((c) => c.id === pezzo.collezione)
   return `${c.nome} ${c.anno}`
 }
 
-// Colore e filo detti a parole: colore vuoto = come in foto, filo vuoto = consigliami tu
+// Quello che sta al posto del nome del colore quando si tocca "Sono indeciso"
+export const INDECISO = 'sono indeciso'
+const diColore = (colore) => (colore === INDECISO ? 'Sul colore ho ancora qualche dubbio: mi aiuti a scegliere?' : colore ? `La vorrei in color ${colore}.` : 'La vorrei nel colore della foto.')
+
+// Filo e colore detti a parole: colore vuoto = come in foto, filo vuoto = consigliami tu
 export const descriviScelte = (pezzo, colore, filo) => [
-  pezzo?.cambia?.includes('colore') && (colore ? `La vorrei in color ${colore}.` : 'La vorrei nel colore della foto.'),
-  pezzo?.cambia?.includes('filo') && (filo ? `Per il filo pensavo a "${nomeTessuto(filo)}".` : 'Per il filo consigliami tu.'),
+  pezzo?.cambia?.includes('filo') && (filo ? `Per il materiale pensavo a "${nomeTessuto(filo)}".` : 'Per il materiale consigliami tu.'),
+  pezzo?.cambia?.includes('colore') && diColore(colore),
 ].filter(Boolean).join(' ')
 
-// Il messaggio che arriva su WhatsApp: lo usano "Fammi una domanda" e il percorso in home
+// Il messaggio che arriva su WhatsApp: lo scrive il percorso in home
 export function scriviMessaggio({ pezzo, nome = '', nota = '' }) {
   const chi = nome.trim() ? `Ciao, sono ${nome.trim()}!` : 'Ciao!'
-  if (!pezzo) return `${chi} ${nota.trim() ? `Avrei una domanda: ${nota.trim()}` : 'Avrei una domanda sulle tue borse.'}`
+  if (!pezzo) return chi
   const cosa = `Vorrei richiedere "${pezzo.nome}" (${pezzo.tipo.toLowerCase()}, collezione ${collezioneDi(pezzo)}).`
   return [chi, cosa, nota.trim()].filter(Boolean).join(' ')
 }

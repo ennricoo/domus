@@ -14,7 +14,7 @@ function contenuti() {
   const sito = leggi('sito.json')
   const collezioni = readdirSync(new URL('./src/data/collezioni', import.meta.url)).filter((f) => f.endsWith('.json')).map((f) => leggi(`collezioni/${f}`))
     .sort((a, b) => b.anno - a.anno || (a.ordine ?? 99) - (b.ordine ?? 99))
-  const pagine = elencoPagine({ sito, collezioni, tessuti: leggi('tessuti.json').filter((t) => t.foto) })
+  const pagine = elencoPagine({ sito, collezioni, tessuti: leggi('tessuti.json').filter((t) => t.foto || t.fotoInArrivo) })
   const radice = sito.indirizzo ? `${sito.indirizzo.replace(/\/+$/, '')}/` : '' // senza indirizzo niente sitemap
   return { sito, pagine, radice }
 }

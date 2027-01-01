@@ -1,7 +1,6 @@
 {
   "pezzo": "estate/panna",
   "foto": "panna",
-  "punti": "lycra",
   "gruppi": ["Sta con tutto", "Si fa notare", "Delicata"],
   "colori": [
     { "nome": "panna", "gruppo": "Sta con tutto", "hex": "#f7e2b6", "lana": "#ebdcc0", "scena": "#ffb813" },

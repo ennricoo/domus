@@ -1,19 +1,19 @@
 <script setup>
-// "Ti serve un aiuto a decidere la tua prossima borsetta?": modello, colore, filo, richiesta. A ogni passo il filo fa un nodo, e toccandolo si torna indietro.
+// "Creiamo la tua prossima borsetta": modello, materiale, colore, richiesta. Nel codice il materiale si chiama "filo". A ogni passo il filo fa un nodo, e toccandolo si torna indietro.
 // Che cosa si può cambiare di ogni borsa sta nei file di src/data/collezioni, i colori in src/data/colori.json
-import { computed, ref } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { gomitolo, linkWhatsapp, misureGomitolo, nomeTessuto, numeroWhatsapp, trovaTessuto } from '../lib/dati'
 import { calma, pomponDa, staScorrendo } from '../lib/movimento'
-import { COLORE, FILO, MODELLO, RICHIESTA, borsa, borse, consiglia, dettagli, fili, filoFisso, modi, nomeFilo, occasioni, ricomincia, scegliBorsa, scelte, siSalta, tinta, vai } from '../lib/percorso'
-import { apriPrenota, scriviMessaggio } from '../lib/prenota'
+import { COLORE, FILO, MODELLO, RICHIESTA, borsa, borse, consiglia, dettagli, dopoIlFilo, fili, filoFisso, modi, nomeFilo, occasioni, ricomincia, scegliBorsa, scelte, siSalta, tinta, vai } from '../lib/percorso'
+import { INDECISO, scriviMessaggio } from '../lib/prenota'
 import Anteprima from './Anteprima.vue'
 import Foto from './Foto.vue'
 import Gomitoli from './Gomitoli.vue'
 
 const passi = computed(() => [
   { nome: 'Modello', scelta: borsa.value?.nome },
-  { nome: 'Colore', scelta: tinta.value?.nome ?? 'come in foto' },
-  { nome: 'Filo', scelta: filoFisso.value ? 'quello della foto' : (nomeFilo.value || 'lo vediamo insieme') },
+  { nome: 'Materiale', scelta: filoFisso.value ? 'quello della foto' : (nomeFilo.value || 'lo vediamo insieme') },
+  { nome: 'Colore', scelta: scelte.colore === INDECISO ? 'lo vediamo insieme' : (scelte.colore || 'come in foto') },
   { nome: 'È tua' },
 ])
 const fatto = (i) => i < scelte.passo
@@ -32,23 +32,35 @@ const conFoto = ref(serveFoto()) // cambia tra una vista e l'altra, così niente
 const el = ref()
 function entra(vista) {
   vista.querySelector('h3')?.focus({ preventScroll: true })
-  if (staScorrendo()) return // la pagina sta già scendendo qui: un secondo scorrimento la fermerebbe prima del punto giusto
-  const { top } = el.value.getBoundingClientRect()
-  if (top < 70 || top > innerHeight * 0.45) el.value.scrollIntoView({ behavior: calma ? 'auto' : 'smooth' })
+  inVista()
 }
+let attesa = 0
+function inVista() {
+  clearTimeout(attesa)
+  if (!el.value) return
+  if (staScorrendo()) return (attesa = setTimeout(inVista, 120)) // la pagina si sta ancora muovendo: si guarda quando si ferma
+  const { top, bottom } = el.value.getBoundingClientRect()
+  // Si sposta se il percorso è fuori posto, oppure se in fondo è tagliato e sopra c'è ancora spazio
+  if (top < 70 || top > innerHeight * 0.45 || (top > 110 && bottom > innerHeight)) el.value.scrollIntoView({ behavior: calma ? 'auto' : 'smooth' })
+}
+onBeforeUnmount(() => clearTimeout(attesa))
 function scegli(p) {
   aiuto.value = 0
   scegliBorsa(p)
 }
 function scegliFilo(id) {
   scelte.filo = id
-  vai(RICHIESTA)
+  dopoIlFilo()
 }
 function daCapo() {
   aiuto.value = 0
   ricomincia()
 }
 const messaggio = computed(() => scriviMessaggio({ pezzo: borsa.value, nome: scelte.nome, nota: dettagli.value }))
+// Serve solo finché in sito.json manca il numero WhatsApp
+const copiato = ref(false)
+const copia = () => navigator.clipboard.writeText(messaggio.value).then(() => (copiato.value = true), () => {})
+watch(messaggio, () => (copiato.value = false))
 </script>
 
 <template>
@@ -114,7 +126,6 @@ const messaggio = computed(() => scriviMessaggio({ pezzo: borsa.value, nome: sce
                 <span class="mini"><Foto :misure="p.misure" sizes="(max-width: 899px) 40vw, 240px"><img :src="p.piccola" :alt="p.alt" /></Foto></span>
                 <div>
                   <b>{{ p.nome }}</b>
-                  <p>{{ p.descrizione }}</p>
                   <small>{{ inBreve(p) }}</small>
                   <button class="bottone" @click="scegli(p)">È lei</button>
                 </div>
@@ -123,48 +134,48 @@ const messaggio = computed(() => scriviMessaggio({ pezzo: borsa.value, nome: sce
             <div class="sotto"><button class="collega" @click="aiuto = 1">Rifai le domande</button><button class="collega" @click="aiuto = 0">Vedi tutti i modelli</button></div>
           </template>
 
-          <template v-else-if="scelte.passo === COLORE">
-            <h3 tabindex="-1">E il colore?</h3>
-            <p class="nome" aria-live="polite">{{ tinta?.nome ?? 'come in foto' }}<small v-if="tinta && tinta.nome === scelte.provato">, come sulla clutch</small></p>
-            <Gomitoli v-model="scelte.colore" class="colori" :foto="borsa.piccola" />
-            <button class="bottone" @click="vai(FILO)">{{ tinta ? 'Tengo questo colore' : 'Mi piace così com’è' }}</button>
-            <p class="nota">I colori sullo schermo sono indicativi.</p>
-          </template>
-
           <template v-else-if="scelte.passo === FILO && filoFisso">
-            <h3 tabindex="-1">Il filo è già quello giusto</h3>
-            <p>Questa borsa si fa solo con il filo che vedi in foto<template v-if="borsa.materiali?.length">: <template v-for="(m, i) in borsa.materiali" :key="m">{{ i ? ', ' : '' }}<RouterLink v-if="trovaTessuto(m)" class="collega" :to="`/tessuti/${m}`">{{ nomeTessuto(m) }}</RouterLink><b v-else>{{ nomeTessuto(m) }}</b></template></template>.</p>
-            <button class="bottone avanti" @click="vai(RICHIESTA)">Prepara il messaggio</button>
+            <h3 tabindex="-1">Il materiale è già quello giusto</h3>
+            <p>Questa borsa si fa solo con il materiale che vedi in foto<template v-if="borsa.materiali?.length">: <template v-for="(m, i) in borsa.materiali" :key="m">{{ i ? ', ' : '' }}<RouterLink v-if="trovaTessuto(m)" class="collega" :to="`/tessuti#${m}`">{{ nomeTessuto(m) }}</RouterLink><b v-else>{{ nomeTessuto(m) }}</b></template></template>.</p>
+            <button class="bottone avanti" @click="dopoIlFilo">{{ siSalta(COLORE) || scelte.deciso ? 'Prepara il messaggio' : 'Scegliamo il colore' }}</button>
           </template>
 
           <template v-else-if="scelte.passo === FILO">
-            <h3 tabindex="-1">Hai già in mente un filo?</h3>
-            <p>Dimmi che cosa ti ispira: quello giusto per la tua borsa lo scegliamo insieme.</p>
+            <h3 tabindex="-1">Hai già in mente un materiale?</h3>
+            <p>Dimmi che cosa ti ispira. Se non sai cosa decidere seleziona pure “Consigliami tu” e ne discuteremo su WhatsApp.</p>
             <ul class="fili">
               <li v-for="t in fili" :key="t.id">
                 <button :aria-pressed="scelte.filo === t.id" @click="scegliFilo(t.id)">
                   <span class="mini" :class="{ tondo: !t.piccola }"><Foto :misure="t.piccola ?? misureGomitolo"><img :src="t.piccola?.jpg ?? gomitolo" alt="" width="560" height="455" /></Foto></span>
-                  <span><b>{{ t.nome }}</b>{{ t.inBreve }}</span>
+                  <b>{{ t.nome }}</b>
                 </button>
-                <RouterLink v-if="t.piccola" class="collega" :to="`/tessuti/${t.id}`">Guardalo da vicino</RouterLink>
               </li>
               <li>
                 <button @click="scegliFilo('')">
                   <span class="mini tondo"><Foto :misure="misureGomitolo"><img :src="gomitolo" alt="" width="96" height="96" /></Foto></span>
-                  <span><b>Consigliami tu</b>Partiamo dalla borsa e troviamo il filo che le sta meglio.</span>
+                  <b>Consigliami tu</b>
                 </button>
               </li>
             </ul>
+            <p v-if="borsa.altri" class="nota">{{ borsa.altri }}</p>
+          </template>
+
+          <template v-else-if="scelte.passo === COLORE">
+            <h3 tabindex="-1">E il colore?</h3>
+            <p class="nome" aria-live="polite">{{ scelte.colore || 'come in foto' }}<small v-if="tinta && tinta.nome === scelte.provato">, come sulla clutch</small></p>
+            <Gomitoli v-model="scelte.colore" class="colori" :foto="borsa.piccola" />
+            <button class="bottone" @click="vai(RICHIESTA)">{{ tinta ? 'Tengo questo colore' : scelte.colore === INDECISO ? 'Lo scegliamo insieme' : 'Mi piace così com’è' }}</button>
+            <p class="nota">I colori sullo schermo sono indicativi.</p>
           </template>
 
           <form v-else @submit.prevent>
             <h3 tabindex="-1">Eccola, manca solo l’ultimo nodo</h3>
-            <label for="r-nome">Come ti chiami?<input id="r-nome" v-model="scelte.nome" autocomplete="given-name" maxlength="60" /></label>
-            <label for="r-nota">Qualcosa da aggiungere?<textarea id="r-nota" v-model="scelte.nota" rows="2" maxlength="300" placeholder="Una data, un regalo, un dettaglio…" /></label>
+            <label for="r-nome"><span>Come ti chiami? <small>facoltativo</small></span><input id="r-nome" v-model="scelte.nome" autocomplete="given-name" maxlength="60" /></label>
+            <label for="r-nota"><span>Qualcosa da aggiungere? <small>facoltativo</small></span><textarea id="r-nota" v-model="scelte.nota" rows="2" maxlength="300" placeholder="Una data, un regalo, un dettaglio…" /></label>
             <p class="fumetto" aria-label="Anteprima del messaggio">{{ messaggio }}</p>
             <a v-if="numeroWhatsapp" class="bottone" :href="linkWhatsapp(messaggio)" target="_blank" rel="noopener" @click="pomponDa($event.currentTarget, 26)">Invia su WhatsApp</a>
-            <button v-else class="bottone" type="button" @click="apriPrenota({ pezzo: borsa, colore: scelte.colore, filo: scelte.filo, nota: scelte.nota, viste: true })">Prepara il messaggio</button>
-            <p class="nota">Scrivere non impegna: il gomitolo parte solo quando siamo d’accordo su tutto.</p>
+            <button v-else class="bottone" type="button" @click="copia">{{ copiato ? 'Copiato!' : 'Copia il messaggio' }}</button>
+            <p class="nota">Scrivermi non ha nessun costo: si parte solo quando siamo d’accordo su tutto.</p>
             <button class="collega" type="button" @click="daCapo">Ricomincia da capo</button>
           </form>
         </div>
@@ -174,13 +185,13 @@ const messaggio = computed(() => scriviMessaggio({ pezzo: borsa.value, nome: sce
 </template>
 
 <style scoped>
-.percorso { margin-top: clamp(26px, 4vw, 48px); scroll-margin-top: 26px; }
-h3 { font-size: clamp(1.55rem, 2.7vw, 2.3rem); word-spacing: normal; outline: none; }
+.percorso { margin-top: clamp(24px, 2.4vw, 34px); scroll-margin-top: 26px; }
+h3 { font-size: clamp(var(--titolo-1), 2.3vw, var(--titolo-2)); word-spacing: normal; outline: none; }
 ul, ol { list-style: none; margin: 0; padding: 0; }
 
 /* Il filo: si srotola fino al passo di adesso, dietro al gomitolo */
 .corda { --x: calc((var(--passo) + 0.5) * 100% / var(--quanti)); position: relative; display: grid; grid-template-columns: repeat(var(--quanti), minmax(0, 1fr)); max-width: 1060px; margin-inline: auto; overflow-x: clip; } /* il gomitolo si sposta con tutto il suo strato: senza clip allargherebbe la pagina */
-.corda > i { position: absolute; left: 0; right: 0; top: 23px; height: 8px; border-radius: 9px; }
+.corda > i { position: absolute; left: 0; right: 0; top: 23px; height: 8px; border-radius: 99px; }
 .corda > .traccia { background: rgb(102 44 38 / 0.14); }
 .corda > .tirato { background: repeating-linear-gradient(115deg, var(--arancio) 0 9px, var(--marrone) 9px 12px); clip-path: inset(0 calc(100% - var(--x)) 0 0); transition: clip-path 0.75s cubic-bezier(0.3, 0.9, 0.3, 1); }
 .corda > .palla { top: 0; height: 54px; transform: translateX(var(--x)); transition: transform 0.75s cubic-bezier(0.3, 0.9, 0.3, 1); z-index: 2; pointer-events: none; }
@@ -191,9 +202,9 @@ ul, ol { list-style: none; margin: 0; padding: 0; }
 .punto { display: grid; place-items: center; width: 84px; height: 54px; margin-bottom: 4px; }
 .punto::before { content: ''; grid-area: 1 / 1; width: 20px; height: 20px; border-radius: 50%; background: var(--panna); border: 4px solid #c9a08c; }
 .fatto .punto::before { display: none; }
-.corda b { font: 600 1.12rem/1.2 var(--titoli); opacity: 0.75; transition: opacity 0.3s; }
+.corda b { font: 600 var(--t-testo)/1.2 var(--titoli); opacity: 0.75; transition: opacity 0.3s; }
 .fatto b, [aria-current] b { opacity: 1; }
-.corda small { font-size: 0.95rem; font-weight: 700; text-align: center; color: var(--ruggine); }
+.corda small { font-size: var(--t-piccolo); font-weight: 700; text-align: center; color: var(--ruggine); }
 .corda button:enabled small { text-decoration: underline dashed 2px; text-underline-offset: 4px; }
 .nodo { grid-area: 1 / 1; width: 84px; height: 48px; fill: none; }
 .nodo path { stroke: var(--scuro); stroke-width: 14; stroke-dasharray: 1; animation: annoda 0.24s linear backwards; }
@@ -202,7 +213,7 @@ ul, ol { list-style: none; margin: 0; padding: 0; }
 .nodo g:nth-child(3) path { animation-delay: 0.44s; }
 @keyframes annoda { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 
-.palco { margin-top: clamp(18px, 2.6vw, 34px); }
+.palco { margin-top: 18px; }
 .vista { display: grid; justify-items: center; text-align: center; gap: 10px; }
 .vista > p { max-width: 36em; }
 .passo-enter-active { transition: opacity 0.3s ease-out, transform 0.42s cubic-bezier(0.2, 0.9, 0.3, 1); }
@@ -210,68 +221,72 @@ ul, ol { list-style: none; margin: 0; padding: 0; }
 .passo-enter-from { opacity: 0; transform: translateX(44px); }
 .passo-leave-to { opacity: 0; }
 
-.mini { display: block; overflow: hidden; border-radius: 20px; background: var(--burro); }
+.mini { display: block; overflow: hidden; border-radius: var(--a-medio); background: var(--burro); }
 .mini img { width: 100%; height: 100%; object-fit: cover; }
 
 /* 1. Modello */
 .modelli { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 18px 16px; width: 100%; max-width: 960px; margin-top: 16px; }
-.modelli button { display: grid; gap: 8px; width: 100%; font: 600 1.06rem/1.15 var(--titoli); word-spacing: var(--respiro); border-radius: 20px; }
+.modelli button { display: grid; gap: 8px; width: 100%; font: 600 var(--t-testo)/1.15 var(--titoli); word-spacing: var(--respiro); border-radius: var(--a-medio); }
 .modelli b { font-weight: 600; }
 .modelli .mini { aspect-ratio: 4 / 5; outline: 3px solid transparent; outline-offset: 3px; transition: transform 0.45s var(--molla), outline-color 0.2s; }
 .modelli [aria-pressed='true'] .mini { outline-color: var(--arancio); }
 .modelli button:active .mini { transform: scale(0.96); }
 .indeciso { grid-column: span 2; }
-.indeciso button { height: calc(100% - 1.15 * 1.06rem - 8px); place-content: center; justify-items: center; gap: 14px; padding: 12px; background: var(--burro); border: 3px dashed var(--marrone); font-size: 1.3rem; transition: transform 0.45s var(--molla); }
+.indeciso button { height: calc(100% - 1.15 * var(--t-testo) - 8px); place-content: center; justify-items: center; gap: 14px; padding: 12px; background: var(--burro); border: 3px dashed var(--marrone); font-size: var(--t-grande); transition: transform 0.45s var(--molla); }
 .indeciso img { transition: transform 0.7s var(--molla); }
 
 /* Le due domande e i consigli */
 .risposte { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin: 20px 0 14px; }
-.risposte button { min-height: 72px; padding: 14px 30px; border: 3px dashed var(--marrone); border-radius: 99px; font: 600 1.3rem/1.1 var(--titoli); word-spacing: var(--respiro); transition: transform 0.4s var(--molla), background-color 0.2s; }
+.risposte button { min-height: 72px; padding: 14px 30px; border: 3px dashed var(--marrone); border-radius: 99px; font: 600 var(--t-grande)/1.1 var(--titoli); word-spacing: var(--respiro); transition: transform 0.4s var(--molla), background-color 0.2s; }
 .risposte button:active { transform: scale(0.96); background: var(--giallo); }
 .consigli { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px clamp(24px, 4vw, 54px); max-width: 1040px; margin: 16px 0 10px; text-align: left; }
 .consigli li { display: grid; grid-template-columns: 0.8fr 1fr; gap: 20px; align-items: center; }
 .consigli .mini { aspect-ratio: 4 / 5; }
 .consigli div { display: grid; justify-items: start; gap: 8px; }
-.consigli b { font: 650 1.5rem/1.1 var(--titoli); }
-.consigli small { font-size: 0.95rem; font-weight: 800; color: var(--ruggine); }
+.consigli b { font: 650 var(--t-grande)/1.1 var(--titoli); }
+.consigli small { font-size: var(--t-piccolo); font-weight: 800; color: var(--ruggine); }
 .consigli .bottone { margin-top: 6px; }
 .sotto { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 26px; }
 .vista .collega { min-height: 44px; display: inline-flex; align-items: center; }
 
-/* Dal secondo passo la borsa scelta resta a fianco */
-.conFoto { display: grid; grid-template-columns: minmax(0, 350px) minmax(0, 560px); justify-content: center; align-items: center; gap: clamp(30px, 5vw, 76px); min-height: 470px; }
+/* Dal secondo passo la borsa scelta resta a fianco, sempre in alto: non scende quando il testo accanto si allunga */
+.conFoto { display: grid; grid-template-columns: minmax(0, 350px) minmax(0, 560px); justify-content: center; align-items: start; gap: clamp(30px, 5vw, 76px); min-height: 470px; }
 .conFoto .vista { justify-items: start; text-align: left; }
 .anteprima { animation: arriva 0.5s cubic-bezier(0.2, 0.9, 0.3, 1); }
 @keyframes arriva { from { opacity: 0; transform: translateY(26px) rotate(-3deg); } }
 
-/* 2. Colore */
-.nome { font: 600 1.35rem/1.2 var(--titoli); word-spacing: var(--respiro); color: var(--ruggine); }
+/* 3. Colore */
+.nome { font: 600 var(--t-grande)/1.2 var(--titoli); word-spacing: var(--respiro); color: var(--ruggine); }
 .nome::first-letter { text-transform: uppercase; }
-.nome small { font: 700 0.98rem/1.2 var(--testi); word-spacing: normal; }
+.nome small { font: 700 var(--t-piccolo)/1.2 var(--testi); word-spacing: normal; }
 .colori { margin: 14px 4px 20px; }
-.nota { font-size: 0.98rem; }
+.nota { font-size: var(--t-piccolo); }
 
-/* 3. Filo */
-.fili { display: grid; gap: 12px; width: 100%; margin-top: 10px; }
-.fili li { position: relative; }
-.fili button { display: grid; grid-template-columns: 124px 1fr; gap: 18px; align-items: center; width: 100%; min-height: 104px; padding: 10px; text-align: left; line-height: 1.35; border: 3px dashed var(--marrone); border-radius: 24px; transition: background-color 0.2s, transform 0.35s var(--molla); }
-.fili li:has(a) button { padding-bottom: 10px; }
-.fili li:has(a) button > span + span { padding-bottom: 34px; }
-.fili .mini { height: 92px; border-radius: 15px; }
+/* 2. Materiale: riquadri piccoli con foto e nome, per vederli tutti insieme. "Consigliami tu" chiude l'ultima riga */
+.fili { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; width: 100%; margin-top: 10px; }
+.fili button { display: grid; align-content: center; gap: 8px; width: 100%; height: 100%; padding: 9px 9px 12px; text-align: center; line-height: 1.3; border: 3px dashed var(--marrone); border-radius: var(--a-medio); transition: background-color 0.2s, transform 0.35s var(--molla); }
+.fili .mini { height: 96px; border-radius: var(--a-piccolo); }
 .fili .tondo { display: grid; place-items: center; background: none; }
-.fili .tondo img { width: 80px; height: 80px; }
-.fili b { display: block; font: 600 1.25rem/1.2 var(--titoli); word-spacing: var(--respiro); margin-bottom: 3px; }
+.fili .tondo img { width: 78px; height: 78px; }
+.fili b { display: block; font: 600 var(--t-testo)/1.2 var(--titoli); word-spacing: var(--respiro); }
+.fili li:last-child:nth-child(3n + 2) { grid-column: span 2; }
+.fili li:last-child:nth-child(3n + 1) { grid-column: 1 / -1; }
 .avanti { margin-top: 12px; }
-.fili a { position: absolute; left: 155px; bottom: 8px; min-height: 36px !important; font-size: 0.98rem; }
 .fili [aria-pressed='true'] { background: var(--burro); border-style: solid; }
 .fili button:active { transform: scale(0.98); }
+/* Da sola sulla riga: gomitolo e nome affiancati, al centro */
+@media (min-width: 900px) {
+  .fili li:last-child:nth-child(3n + 1) button { grid-template-columns: auto auto; justify-content: center; gap: 18px; align-items: center; padding: 8px 20px; }
+  .fili li:last-child:nth-child(3n + 1) .mini { height: 78px; }
+}
 
 /* 4. Richiesta */
 form { display: grid; justify-items: start; gap: 14px; width: 100%; }
 label { display: grid; gap: 5px; width: 100%; font-weight: 800; }
-input, textarea { width: 100%; min-height: 48px; padding: 10px 14px; border: 2px solid var(--marrone); border-radius: 14px; background: #fff; font-weight: 500; resize: vertical; }
+label small { margin-left: 4px; font-size: var(--t-piccolo); font-weight: 600; color: var(--ruggine); }
+input, textarea { width: 100%; min-height: 48px; padding: 10px 14px; border: 2px solid var(--marrone); border-radius: var(--a-piccolo); background: #fff; font-weight: 500; resize: vertical; }
 ::placeholder { color: #8a5d52; opacity: 1; }
-.fumetto { background: var(--burro); padding: 14px 18px; border-radius: 22px 22px 22px 6px; margin-block: 6px; overflow-wrap: anywhere; }
+.fumetto { background: var(--burro); padding: 14px 18px; border-radius: var(--a-medio) var(--a-medio) var(--a-medio) 6px; margin-block: 6px; overflow-wrap: anywhere; }
 
 @media (hover: hover) and (pointer: fine) {
   .modelli button:hover .mini { transform: translateY(-6px) rotate(-2deg); }
@@ -282,33 +297,51 @@ input, textarea { width: 100%; min-height: 48px; padding: 10px 14px; border: 2px
   .corda button:enabled:hover .nodo { scale: 1.1; }
 }
 @media (max-width: 899px) {
+  .passo-enter-from { transform: translateX(16px); } /* meno del margine: di più allargherebbe per un attimo la pagina */
   .conFoto { grid-template-columns: minmax(0, 1fr); gap: 26px; min-height: 0; }
   .conFoto .vista { justify-items: center; text-align: center; }
+  .colori :deep(.indeciso) { justify-self: center; }
   .anteprima { width: min(58vw, calc(36svh * 0.8)); margin-inline: auto; }
   .modelli { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 12px; }
-  .modelli button { font-size: 0.98rem; }
-  .mini { border-radius: 16px; }
+  .modelli button { font-size: var(--t-piccolo); }
+  .mini { border-radius: var(--a-piccolo); }
   .indeciso { grid-column: span 1; }
-  .indeciso button { height: auto; aspect-ratio: 4 / 5; padding: 6px; font-size: 1rem; gap: 8px; }
+  .indeciso button { height: auto; aspect-ratio: 4 / 5; padding: 6px; font-size: var(--t-piccolo); gap: 8px; }
   .indeciso img { width: 52px; height: 52px; }
   .consigli { grid-template-columns: minmax(0, 1fr); }
   .consigli li { grid-template-columns: 0.7fr 1fr; gap: 16px; }
   .vista > .bottone, form .bottone { width: 100%; }
   .corda > i { top: 19px; }
-  .corda > .palla { top: 0; height: 46px; }
+  .corda > .palla { height: 46px; }
   .palla img { width: 46px; height: 46px; margin-left: -23px; }
   .punto { height: 46px; width: 100%; }
   .nodo { width: 58px; height: 34px; }
-  .corda b { font-size: 0.96rem; white-space: nowrap; }
+  .corda b { font-size: var(--t-piccolo); white-space: nowrap; }
   .corda button { padding: 0; }
-  .corda small { font-size: 0.86rem; line-height: 1.2; }
-  .fili button { grid-template-columns: 96px 1fr; gap: 14px; text-align: left; }
-  .fili a { left: 126px; }
+  .corda small { line-height: 1.2; }
+  /* Materiali: due per riga. La foto della borsa qui non serve e si toglie */
+  .conFoto:has(.passo1) .anteprima { display: none; }
+  .fili { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .fili button { gap: 6px; padding: 8px 8px 10px; }
+  .fili .mini { height: 62px; }
+  .fili .tondo img { width: 56px; height: 56px; }
+  .fili li:last-child:nth-child(n) { grid-column: auto; }
+  .fili li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .fili li:last-child:nth-child(odd) button { grid-template-columns: auto auto; justify-content: center; gap: 14px; align-items: center; padding: 8px 14px; }
   form { text-align: left; gap: 12px; }
   form h3, form .nota { text-align: center; justify-self: center; }
 }
-@media (max-width: 359px) {
-  .corda b { font-size: 0.8rem; }
-  .corda small { font-size: 0.78rem; }
+/* Colore su telefono: titolo in alto, sotto la foto a sinistra e i gomitoli a destra. Foto e passo occupano lo stesso riquadro: la foto scende di quanto è alto il titolo */
+@media (max-width: 899px) {
+  .conFoto:has(.passo2) { --foto: 38%; --titolo: 74px; width: 100%; max-width: 540px; margin-inline: auto; }
+  .conFoto:has(.passo2) > * { grid-area: 1 / 1; }
+  .conFoto:has(.passo2) .anteprima { z-index: 1; width: var(--foto); margin: var(--titolo) 0 0; pointer-events: none; }
+  .passo2 { grid-template-columns: var(--foto) minmax(0, 1fr); grid-template-rows: 28px 24px auto; gap: 0; }
+  .passo2 > * { grid-column: 1 / -1; }
+  .passo2 > .nome { align-self: end; white-space: nowrap; }
+  .passo2 > .colori { grid-column: 2; grid-template-columns: repeat(4, minmax(0, 56px)); justify-content: space-between; gap: 17px 12px; width: auto; max-width: none; justify-self: stretch; align-content: start; margin: calc(var(--titolo) - 52px + 4px) 3px 34px 16px; }
+  .passo2 > .colori :deep(.indeciso) { justify-self: stretch; margin-top: 9px; padding-inline: 8px; }
+  .passo2 > .nota { margin-top: 16px; }
+  .conFoto:has(.passo2) .anteprima :deep(.ai) { left: 7px; top: 7px; max-width: calc(100% - 14px); padding: 3px 8px; line-height: 1.25; }
 }
 </style>

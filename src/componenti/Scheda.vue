@@ -1,94 +1,92 @@
 <script setup>
-// La scheda di una borsa, che si apre dalle Collezioni: com'è fatta, che cosa si può cambiare e il bottone per richiederla.
+// La scheda di una borsa, che si apre dalle Collezioni: nome, materiali, colori e il bottone che porta al percorso. Qui non si sceglie niente: colore e filo si decidono solo lì.
 // "materiali", "possibili" e "cambia" si scrivono in src/data/collezioni. Dove manca un dato la scheda invita a chiederlo, non inventa
 import { computed } from 'vue'
-import { nomeTessuto, possibiliDi, trovaTessuto } from '../lib/dati'
-import { collezioneDi, prenota } from '../lib/prenota'
+import dati from '../data/colori.json'
+import { gomitolo, misureGomitolo, nomeTessuto, possibiliDi, trovaTessuto } from '../lib/dati'
 import Foto from './Foto.vue'
-import Gomitoli from './Gomitoli.vue'
+import Prezzo from './Prezzo.vue'
 
 const props = defineProps({ pezzo: { type: Object, required: true } })
 defineEmits(['richiedi', 'tessuto'])
-const possibili = computed(() => possibiliDi(props.pezzo))
 const siCambia = (cosa) => !!props.pezzo.cambia?.includes(cosa)
+// Il materiale della foto sta per conto suo, sotto ci sono gli altri con cui si può fare
+const gruppi = computed(() => {
+  const suoi = props.pezzo.materiali ?? []
+  const altri = siCambia('filo') ? possibiliDi(props.pezzo).map((t) => t.id).filter((id) => !suoi.includes(id)) : []
+  const scritti = (ids) => ids.map((id) => ({ id, nome: nomeTessuto(id), foto: trovaTessuto(id)?.piccola, pagina: !!trovaTessuto(id) }))
+  return [
+    { titolo: suoi.length ? 'Materiale in foto' : 'Materiale', voci: scritti(suoi), suo: true },
+    altri.length && { titolo: 'Si può fare anche in', voci: scritti(altri) },
+  ].filter(Boolean)
+})
 </script>
 
 <template>
   <div class="scheda">
-    <p class="tipo">{{ pezzo.tipo }}, {{ collezioneDi(pezzo) }}</p>
-    <h2 id="titolo-prenota" tabindex="-1">{{ pezzo.nome }}</h2>
-    <p>{{ pezzo.descrizione }}</p>
+    <div>
+      <p class="tipo">{{ pezzo.tipo }}</p>
+      <h2 id="titolo-prenota" tabindex="-1">{{ pezzo.nome }}</h2>
+    </div>
 
-    <dl>
-      <div :class="{ larga: !pezzo.cambia }">
-        <dt>Materiale</dt>
-        <dd v-if="pezzo.materiali?.length" class="nomi">
-          <template v-for="m in pezzo.materiali" :key="m">
-            <button v-if="trovaTessuto(m)" type="button" class="collega" @click="$emit('tessuto', m)">{{ nomeTessuto(m) }}</button>
-            <span v-else>{{ nomeTessuto(m) }}</span>
-          </template>
-        </dd>
-        <dd v-else>Scrivimi e te lo dico</dd>
-      </div>
-      <div v-if="pezzo.cambia" :class="{ larga: possibili.length }">
-        <dt id="scheda-possibili">Materiali possibili</dt>
-        <dd v-if="!siCambia('filo')">Solo quello della foto</dd>
-        <dd v-else-if="!possibili.length">Li scegliamo insieme</dd>
-        <dd v-else class="fili" role="group" aria-labelledby="scheda-possibili">
-          <button v-for="t in possibili" :key="t.id" type="button" :aria-pressed="prenota.filo === t.id" @click="prenota.filo = t.id">
-            <Foto v-if="t.piccola" :misure="t.piccola"><img :src="t.piccola.jpg" alt="" width="36" height="36" /></Foto>{{ t.nome }}
-          </button>
-          <button type="button" :aria-pressed="!prenota.filo" @click="prenota.filo = ''">Consigliami tu</button>
-        </dd>
-      </div>
-      <div v-if="siCambia('colore')" class="larga">
-        <dt>Colore: <span aria-live="polite">{{ prenota.colore || 'come in foto' }}</span></dt>
-        <dd><Gomitoli v-model="prenota.colore" class="gomitoli" :foto="pezzo.piccola" /><small>I colori sullo schermo sono indicativi.</small></dd>
-      </div>
-    </dl>
+    <div class="gruppi">
+      <section v-for="g in gruppi" :key="g.titolo" :class="{ suo: g.suo }">
+        <h3>{{ g.titolo }}</h3>
+        <ul v-if="g.voci.length" class="materiali">
+          <li v-for="m in g.voci" :key="m.id">
+            <component :is="m.pagina ? 'button' : 'span'" :type="m.pagina ? 'button' : undefined" class="pezzetto" @click="m.pagina && $emit('tessuto', m.id)">
+              <Foto :misure="m.foto ?? misureGomitolo"><img :src="m.foto?.jpg ?? gomitolo" alt="" width="34" height="34" /></Foto>{{ m.nome }}
+            </component>
+          </li>
+        </ul>
+        <p v-else>Scrivimi e te lo dico</p>
+      </section>
+    </div>
+
+    <section v-if="siCambia('colore')">
+      <h3>Colori</h3>
+      <div class="tinte" role="img" :aria-label="dati.colori.map((t) => t.nome).join(', ')"><i v-for="t in dati.colori" :key="t.nome" :style="{ '--c': t.hex }" /></div>
+    </section>
 
     <div class="fondo">
-      <button type="button" class="bottone" @click="$emit('richiedi')">Richiedi</button>
-      <span>{{ pezzo.prezzo ? `${pezzo.prezzo} €` : 'Prezzo su richiesta' }}</span>
+      <button type="button" class="bottone" @click="$emit('richiedi')">Compila la richiesta</button>
+      <Prezzo :pezzo="pezzo" modulo />
     </div>
   </div>
 </template>
 
 <style scoped>
-.scheda { display: grid; gap: 12px; align-content: center; }
+.scheda { --righe: clamp(20px, 3.4svh, 30px); display: grid; gap: var(--righe); align-content: center; }
 .tipo { font-weight: 800; color: var(--ruggine); padding-right: 60px; }
-h2 { font-size: clamp(1.9rem, 3.6vw, 2.7rem); outline: none; margin-top: -6px; }
-/* Le voci sono separate da una cucitura, come il bordo dei bottoni */
-dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 20px; margin: 4px 0 0; }
-dl > div { padding: 12px 0; border-top: 2px dashed rgb(102 44 38 / 0.35); }
-.larga { grid-column: 1 / -1; }
-dt { font: 600 1.08rem/1.25 var(--titoli); word-spacing: var(--respiro); }
-dt span { color: var(--ruggine); }
-dd { margin: 3px 0 0; }
-.nomi { display: flex; flex-wrap: wrap; gap: 2px 14px; }
-.nomi .collega { min-height: 28px; position: relative; }
-.nomi .collega::after { content: ''; position: absolute; inset: -9px -8px; } /* il dito ha più posto della scritta */
-.gomitoli { --g: 46px; padding: 12px 6px 14px; }
-small { font-size: 0.92rem; }
-.fili { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 7px; }
-.fili button { display: flex; align-items: center; gap: 9px; min-height: 46px; padding: 4px 16px; border: 2px dashed var(--marrone); border-radius: 99px; font-weight: 800; transition: transform 0.4s var(--molla), background-color 0.2s; }
-.fili button:has(img) { padding-left: 5px; }
-.fili img { width: 36px; height: 36px; object-fit: cover; border-radius: 50%; }
-.fili [aria-pressed='true'] { background: var(--giallo); color: var(--scuro); border-style: solid; }
-.fili button:active { transform: scale(0.95); }
-.fondo { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; font-weight: 700; }
-.fondo .bottone { min-width: 11em; }
+h2 { font-size: clamp(var(--titolo-2), 3.6vw, var(--titolo-5)); outline: none; margin-top: 4px; }
+h3 { margin-bottom: 10px; font-size: var(--t-testo); }
+/* I due gruppi di materiali vanno insieme: tra loro c'è meno spazio che con il resto */
+.gruppi { display: grid; gap: 18px; }
+/* Pastiglie tutte larghe uguali su due colonne, così i bordi restano in fila */
+.materiali { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.pezzetto { display: flex; align-items: center; gap: 9px; width: 100%; min-height: 46px; padding: 5px 12px 5px 6px; border-radius: 99px; background: var(--burro); font-weight: 700; line-height: 1.15; text-align: left; transition: transform 0.35s var(--molla), background-color 0.2s; }
+.pezzetto img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; }
+.suo .pezzetto { background: var(--giallo); color: var(--scuro); } /* quello della foto */
+button.pezzetto:active { transform: scale(0.96); }
+.tinte { display: grid; grid-template-columns: repeat(10, minmax(0, 34px)); justify-content: space-between; gap: 6px; }
+.tinte i { aspect-ratio: 1; border-radius: 50%; background: var(--c) var(--fili) 50% / 100% no-repeat; }
+.fondo { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 20px; font-weight: 700; }
+.fondo .bottone { flex: 1 0 100%; }
 @media (hover: hover) and (pointer: fine) {
-  .fili button:hover { transform: rotate(-2deg) scale(1.04); }
+  button.pezzetto:hover { background: var(--giallo); }
 }
-/* Schermi bassi e telefoni: "Richiedi" resta sempre in vista */
-@media (max-height: 780px), (max-width: 700px) {
-  .fondo { position: sticky; bottom: 0; z-index: 1; margin: 0 -10px -10px; padding: 10px; background: var(--panna); }
+/* Schermi bassi e telefoni: il bottone resta sempre in vista */
+@media (max-height: 760px), (max-width: 700px) {
+  .fondo { position: sticky; bottom: 0; z-index: 1; margin: 0 -10px -10px; padding: 10px; background: var(--panna); box-shadow: 0 36px 0 var(--panna); } /* l'ombra copre la striscia che resta sotto */
 }
 @media (max-width: 700px) {
+  .scheda { --righe: 16px; }
   .tipo { padding-right: 0; }
-  .fondo { flex-wrap: nowrap; justify-content: space-between; }
-  .fondo .bottone { flex: 1; min-width: 0; }
-  .fondo span { line-height: 1.25; max-width: 6.5em; }
+  h2 { margin-top: 0; }
+  h3 { margin-bottom: 6px; }
+  .gruppi { gap: 12px; }
+  .pezzetto { min-height: 44px; gap: 7px; padding: 4px 8px 4px 5px; font-size: var(--t-piccolo); }
+  .pezzetto img { width: 32px; height: 32px; }
+  .fondo { row-gap: 2px; padding-bottom: 4px; }
 }
 </style>

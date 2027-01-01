@@ -8,7 +8,7 @@ import gsap from 'gsap'
 import dati from '../data/colori.json'
 import { pezzi } from '../lib/dati'
 import { calma, ogniTanto, scendi } from '../lib/movimento'
-import { FILO, scegliBorsa, scelte, vai } from '../lib/percorso'
+import { scegliConColore, scelte } from '../lib/percorso'
 import { livello } from '../lib/potenza'
 import { prenota } from '../lib/prenota'
 import Bordo from './Bordo.vue'
@@ -109,9 +109,7 @@ function apri(g) {
 function continua() {
   ferma()
   scelte.provato = nome.value
-  scegliBorsa(pezzo)
-  scelte.colore = nome.value
-  vai(FILO)
+  scegliConColore(pezzo, nome.value)
   scendi('#percorso')
 }
 </script>
@@ -146,13 +144,12 @@ function continua() {
 .gioca.chiara { --scritto: var(--scuro); }
 .onda { position: absolute; inset: 0; clip-path: circle(0); }
 .dentro { position: relative; z-index: 1; display: grid; justify-items: center; text-align: center; }
-h2 { font-size: clamp(1.75rem, min(3.4vw, 5.4svh), 2.9rem); }
 
 .intro { margin-top: 6px; }
 
 /* Il nome si allarga finché ci sta, sempre appoggiato alla stessa riga. La borsa gli sta davanti e ne copre solo il piede */
 .palco { --alta: clamp(84px, min(18svh, 21vw), 250px); container-type: inline-size; width: 100%; display: grid; justify-items: center; }
-.scritta { display: grid; align-items: end; justify-items: center; height: var(--alta); font-size: var(--alta); }
+.scritta { user-select: none; -webkit-user-select: none; display: grid; align-items: end; justify-items: center; height: var(--alta); font-size: var(--alta); }
 .scritta p { font: 700 min(1em, 100cqw / (var(--lettere) * 0.56))/1 var(--titoli); letter-spacing: -0.02em; white-space: nowrap; margin-bottom: calc((var(--alta) - 1em) * 0.2); color: var(--giallo); animation: sale 0.6s var(--molla); }
 .chiara .scritta p { color: var(--scuro); }
 .scritta p::first-letter { text-transform: uppercase; }
@@ -166,19 +163,19 @@ h2 { font-size: clamp(1.75rem, min(3.4vw, 5.4svh), 2.9rem); }
 .gruppi { display: flex; justify-content: center; gap: clamp(26px, 4vw, 60px); margin: clamp(16px, 2.8svh, 34px) 0 clamp(16px, 2.6svh, 32px); }
 .gruppo { display: grid; justify-items: center; align-content: start; gap: 14px; transition: transform 0.45s var(--molla), opacity 0.25s; }
 .daParte { opacity: 0.45; transform: scale(0.84); }
-.titolo { min-height: 44px; padding: 6px 18px; border: 2px dashed currentColor; border-radius: 99px; font: 600 1.08rem/1.1 var(--titoli); word-spacing: var(--respiro); white-space: nowrap; transition: transform 0.4s var(--molla), scale 0.16s ease-out; }
+.titolo { min-height: 44px; padding: 6px 18px; border: 2px dashed currentColor; border-radius: 99px; font: 600 var(--t-testo)/1.1 var(--titoli); word-spacing: var(--respiro); white-space: nowrap; transition: transform 0.4s var(--molla), scale 0.16s ease-out; }
 .titolo[aria-pressed='true'] { border-color: var(--scritto); border-style: solid; background: var(--scritto); color: var(--fondo); }
-.colori { display: flex; gap: 16px; }
+.colori { display: flex; gap: clamp(15px, 2.4vw, 24px); }
 .colori button { position: relative; transition: scale 0.16s ease-out; }
 .colori button::after { content: ''; position: absolute; inset: -4px; } /* un po' di margine attorno, per chi non è preciso */
-.colori i { display: block; width: 54px; height: 54px; border-radius: 50%; background: var(--c) var(--fili) 50% / 100% no-repeat; outline: 3px solid transparent; outline-offset: 4px; box-shadow: 0 6px 12px -4px rgb(30 10 8 / 0.5); transition: transform 0.45s var(--molla), outline-color 0.2s; }
+.colori i { display: block; width: clamp(40px, 5.8vw, 54px); aspect-ratio: 1; border-radius: 50%; background: var(--c) var(--fili) 50% / 100% no-repeat; outline: 3px solid transparent; outline-offset: 4px; box-shadow: 0 6px 12px -4px rgb(30 10 8 / 0.5); transition: transform 0.45s var(--molla), outline-color 0.2s; }
 .colori span { display: none; }
 :is(.titolo, .colori button):active { scale: 0.93; }
-.colori button[aria-pressed='true'] i { outline-color: var(--scritto); transform: scale(1.18) rotate(60deg); }
+.colori button[aria-pressed='true'] i { outline-color: var(--scritto); transform: scale(1.08) rotate(60deg); }
 .colori button:focus-visible { outline: none; }
 .colori button:focus-visible i { outline: 3px dashed var(--scritto); }
 .bottone { min-width: 17em; }
-.nota { font-size: 0.95rem; margin-top: 10px; }
+.nota { font-size: var(--t-piccolo); margin-top: 10px; }
 .nota .collega { min-height: 44px; margin-left: 8px; }
 
 @media (hover: hover) and (pointer: fine) {
@@ -188,15 +185,15 @@ h2 { font-size: clamp(1.75rem, min(3.4vw, 5.4svh), 2.9rem); }
 @media (max-width: 640px) {
   .palco { margin-top: 6px; }
   .borsetta { width: min(100%, 50svh); }
-  .intro { font-size: clamp(0.9rem, 4.5vw, 1.12rem); } /* sta su una riga sola */
+  .intro { font-size: clamp(var(--t-piccolo), 4.3vw, var(--t-testo)); } /* sta su una riga sola */
   /* Sopra la barra con i nomi dei gruppi, sotto il riquadro panna con i gomitoli di quello aperto.
      Gli altri restano al loro posto, invisibili: così il riquadro è sempre alto uguale e il bottone non si sposta */
   .gruppi { --scritto: var(--scuro); display: grid; grid-template-columns: repeat(var(--quanti), auto); justify-content: stretch; gap: 10px 0; width: 100%; max-width: 420px; color: var(--scritto); }
   .gruppi::before, .gruppi::after { content: ''; grid-column: 1 / -1; background: var(--panna); }
   .gruppi::before { grid-row: 1; border-radius: 99px; }
-  .gruppi::after { grid-row: 2; border-radius: 26px; }
+  .gruppi::after { grid-row: 2; border-radius: var(--a-grande); }
   .gruppo { display: contents; }
-  .titolo { grid-area: 1 / var(--posto); z-index: 1; margin: 4px; padding: 6px 4px; border: 0; font-size: 0.98rem; word-spacing: normal; transition: background-color 0.2s, color 0.2s, scale 0.16s ease-out; }
+  .titolo { grid-area: 1 / var(--posto); z-index: 1; margin: 4px; padding: 6px 4px; border: 0; font-size: var(--t-piccolo); word-spacing: normal; transition: background-color 0.2s, color 0.2s, scale 0.16s ease-out; }
   .titolo[aria-pressed='true'] { background: var(--marrone); color: var(--panna); }
   .colori { grid-area: 2 / 1 / auto / -1; z-index: 1; width: 0; min-width: 100%; justify-content: center; gap: 0; padding: 14px 6px 12px; visibility: hidden; opacity: 0; }
   .aperto .colori { visibility: visible; opacity: 1; transition: opacity 0.25s ease-out; }
@@ -204,7 +201,7 @@ h2 { font-size: clamp(1.75rem, min(3.4vw, 5.4svh), 2.9rem); }
   .colori button::after { inset: -6px 0; }
   .colori i { width: 58px; height: 58px; border: 4px solid var(--panna); outline-color: rgb(102 44 38 / 0.22); outline-offset: 0; box-shadow: none; }
   .colori button[aria-pressed='true'] i { outline-color: var(--marrone); transform: scale(1.1) rotate(60deg); }
-  .colori span { display: block; width: max-content; max-width: calc(100% + 12px); font: 800 0.82rem/1.15 var(--testi); } /* i nomi lunghi sporgono un filo e restano su una riga */
+  .colori span { display: block; width: max-content; max-width: calc(100% + 12px); font: 800 var(--t-piccolo)/1.15 var(--testi); } /* i nomi lunghi sporgono un filo e restano su una riga */
   .colori span::first-letter { text-transform: uppercase; }
   .nota .collega { display: block; margin: 4px auto 0; }
   .bottone { width: 100%; }
@@ -216,7 +213,7 @@ h2 { font-size: clamp(1.75rem, min(3.4vw, 5.4svh), 2.9rem); }
   .colori i { width: 50px; height: 50px; }
 }
 @media (max-width: 359px) {
-  .titolo { font-size: 0.86rem; }
+  .titolo { font-size: var(--t-foto); }
   .colori i { width: 50px; height: 50px; }
 }
 </style>

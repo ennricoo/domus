@@ -17,15 +17,8 @@ export function elencoPagine({ sito, collezioni, tessuti }) {
       descrizione: `${c.testo} Fatto a mano all'uncinetto: ${elenco(c.pezzi.map((p) => p.nome))}.`,
       foto: c.pezzi.map((p) => `foto/${c.id}/${p.foto}.webp`),
     })),
-    { percorso: 'tessuti/', nome: 'Tessuti', titolo: di("Tessuti e filati per borse all'uncinetto"), descrizione: `I materiali delle borse ${sito.nome} visti da vicino: come sono al tatto, a cosa servono e come si lavano.` },
-    ...tessuti.map((t) => ({
-      percorso: `tessuti/${t.id}/`,
-      sopra: 'tessuti/',
-      nome: t.nome,
-      titolo: di(`${t.nome}: com'è e come si lava`),
-      descrizione: `${t.inBreve} Come si cura: ${t.cura[0].toLowerCase()}${t.cura.slice(1)}`,
-      foto: [`foto/tessuti/${t.foto}.webp`],
-    })),
+    { percorso: 'tessuti/', nome: 'Filati', titolo: di("Tessuti e filati per borse all'uncinetto"), descrizione: `I materiali delle borse ${sito.nome} visti da vicino, con le borse in cui si usano: ${elenco(tessuti.map((t) => t.nome))}.`, foto: tessuti.filter((t) => t.foto).map((t) => `foto/tessuti/${t.foto}.webp`) },
+    { percorso: 'privacy/', nome: 'Gestione dei dati', titolo: di('Gestione dei dati'), descrizione: `Quali dati passano dal sito ${sito.nome}, a chi arrivano e che cosa puoi chiedere.` },
   ]
 }
 

@@ -51,5 +51,5 @@ export function sorveglia() {
   applica()
   if (scelto !== null) return
   setTimeout(() => ascolta(6000), 2000)
-  addEventListener('scroll', () => ascolta(500), { passive: true })
+  addEventListener('scroll', () => ascolta(500), { passive: true, capture: true }) // capture: sente anche le borse che scorrono di lato
 }

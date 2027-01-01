@@ -49,7 +49,10 @@ i:nth-child(odd) svg { animation-duration: 4.8s; animation-direction: alternate-
 .fermo i, .fermo svg { animation-play-state: paused; }
 @keyframes cade { from { transform: translate(0, -60px); opacity: 0; } 18%, 85% { opacity: var(--vela); } to { transform: translate(var(--deriva), calc(100cqh + 20px)); opacity: 0; } }
 @keyframes ondeggia { from { transform: translateX(-22px) rotate(-50deg); } to { transform: translateX(22px) rotate(60deg); } }
-@media (max-width: 640px) { .volo { --vela: 0.35; } }
+@media (max-width: 640px) {
+  .volo { --vela: 0.35; }
+  i:nth-child(even) { display: none; } /* sullo schermo piccolo ne basta la metà */
+}
 .leggero-1 i:nth-child(even) { display: none; }
 .leggero-1 i:nth-child(n) svg { animation: none; }
 .leggero-2 .volo { display: none; }

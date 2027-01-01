@@ -51,38 +51,39 @@ const vai = (anno) => document.getElementById(`anno-${anno}`).scrollIntoView({ b
 .fascia:nth-child(even) { --fondo: var(--burro); }
 .prima { padding-top: clamp(30px, 5vw, 64px); }
 nav { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
-nav button { min-height: 48px; padding: 8px 22px; border-radius: 99px; border: 2px dashed var(--marrone); font: 600 1.15rem/1 var(--titoli); }
+nav button { min-height: 48px; padding: 8px 22px; border-radius: 99px; border: 2px dashed var(--marrone); font: 600 var(--t-testo)/1 var(--titoli); }
 @media (hover: hover) and (pointer: fine) {
   nav button:hover { background: var(--marrone); color: var(--panna); border-style: solid; }
 }
-h2 { font-size: clamp(2.05rem, 4.4vw, 3.4rem); color: var(--ruggine); scroll-margin-top: 84px; }
+h2 { color: var(--ruggine); scroll-margin-top: 84px; }
 .prima h2 { margin-top: clamp(30px, 4vw, 48px); }
 .stagione { margin-top: clamp(14px, 1.8vw, 22px); }
 .stagione + .stagione { margin-top: clamp(44px, 6vw, 76px); }
-h3 { font-size: clamp(1.7rem, 3.2vw, 2.5rem); }
+h3 { font-size: clamp(var(--titolo-1), 3.2vw, var(--titolo-3)); }
 
 /* Una foto sì e una no sta un po' più in basso, come quadri appesi a occhio */
 ul { --giu: 30px; list-style: none; margin: 20px 0 0; padding: 0 0 var(--giu); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 40px clamp(16px, 2vw, 28px); }
 li { position: relative; }
 li:nth-child(even) { top: var(--giu); }
 li button { display: block; position: relative; width: 100%; padding-bottom: 18px; }
-.foto { display: block; position: relative; aspect-ratio: 4 / 5; border-radius: 24px; overflow: hidden; background: var(--giallo); transition: scale 0.16s ease-out; }
+.foto { display: block; position: relative; aspect-ratio: 4 / 5; border-radius: var(--a-medio); overflow: hidden; background: var(--giallo); transition: scale 0.16s ease-out; }
 li button:active .foto { scale: 0.98; }
 .foto img { width: 100%; height: 100%; object-fit: cover; transition: scale 0.7s ease-out; }
 .foto .manca { object-fit: contain; padding: 22%; }
-.foto i { position: absolute; left: 10px; top: 10px; background: var(--panna); color: var(--scuro); font: 800 0.75rem/1.3 var(--testi); padding: 3px 9px; border-radius: 99px; }
-.targhetta { position: absolute; left: 16px; bottom: 0; max-width: calc(100% - 26px); background: var(--giallo); color: var(--scuro); font: 600 1.15rem/1.1 var(--titoli); word-spacing: var(--respiro); padding: 10px 15px; border-radius: 10px; rotate: -2deg; transition: rotate 0.5s var(--molla), translate 0.5s var(--molla); }
+.foto i { position: absolute; left: 10px; top: 10px; background: var(--panna); color: var(--scuro); font: 800 var(--t-foto)/1.3 var(--testi); padding: 3px 9px; border-radius: 99px; }
+.targhetta { position: absolute; left: 16px; bottom: 0; max-width: calc(100% - 26px); background: var(--giallo); color: var(--scuro); font: 600 var(--t-testo)/1.1 var(--titoli); word-spacing: var(--respiro); padding: 10px 15px; border-radius: var(--a-piccolo); rotate: -2deg; transition: rotate 0.5s var(--molla), translate 0.5s var(--molla); }
 li:nth-child(even) .targhetta { rotate: 1.5deg; }
 @media (hover: hover) and (pointer: fine) {
   li button:hover .foto img { scale: 1.05; }
   li button:hover .targhetta { rotate: 3deg; translate: 0 -6px; }
 }
-li button:focus-visible { border-radius: 24px; }
+li button:focus-visible { border-radius: var(--a-medio); }
 
 @media (max-width: 899px) { ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 14px; } }
 @media (max-width: 560px) {
-  .foto { border-radius: 20px; }
-  .foto i { left: 8px; top: 8px; max-width: calc(100% - 16px); border-radius: 12px; text-align: left; text-wrap: balance; padding: 3px 8px; }
-  .targhetta { left: 10px; max-width: calc(100% - 18px); font-size: 1.05rem; padding: 9px 13px; }
+  .foto i { left: 5px; top: 5px; max-width: calc(100% - 10px); padding: 2px 6px; }
+  /* Il nome sta sotto: qui le foto sono piccole e la targhetta coprirebbe la borsa */
+  li button { padding-bottom: 0; }
+  .targhetta, li:nth-child(even) .targhetta { display: block; position: static; max-width: none; margin-top: 9px; padding: 0 4px; background: none; color: inherit; text-align: left; rotate: none; }
 }
 </style>

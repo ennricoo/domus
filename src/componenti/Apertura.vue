@@ -214,7 +214,7 @@ onBeforeUnmount(() => {
   borsa?.chiudi()
 })
 // Chi ha cambiato colore a questa borsa la ritrova già scelta nel percorso, a meno che lì non ne abbia già presa un'altra
-const prenotala = () => (toccata.value && !scelte.chiave ? richiedi(router, props.pezzo, { colore: colore.value }) : vaiAlPercorso(router))
+const prenotala = () => (toccata.value && !scelte.chiave ? richiedi(router, props.pezzo, colore.value) : vaiAlPercorso(router))
 </script>
 
 <template>
@@ -256,7 +256,7 @@ h1 .rotola { width: 0.66em; vertical-align: -0.035em; animation: rotola 1.25s cu
 .piede { position: absolute; z-index: 2; left: var(--lato); right: var(--lato); bottom: 74px; display: flex; align-items: end; justify-content: space-between; pointer-events: none; }
 .piede button { pointer-events: auto; }
 .invito { display: grid; justify-items: start; gap: clamp(8px, 2svh, 18px); }
-.invito p { font: 650 clamp(1.3rem, 2.3vw, 2.2rem)/1.02 var(--titoli); }
+.invito p { font: 650 clamp(var(--t-grande), 2.3vw, var(--titolo-3))/1.02 var(--titoli); }
 .gioco { display: grid; justify-items: end; transition: opacity 0.4s; }
 .gioco.via { opacity: 0; }
 .tocca { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 800; }

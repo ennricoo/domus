@@ -19,13 +19,16 @@ Tutto in `src/data/sito.json`:
   "descrizione": "…",
   "indirizzo": "https://www.madebydomus.com",
   "whatsapp": "+39 …",
-  "instagram": "https://www.instagram.com/…"
+  "instagram": "https://www.instagram.com/…",
+  "titolare": "",
+  "email": ""
 }
 ```
 
 - `indirizzo`: il dominio del sito. Serve a Google, alla sitemap e alla foto che compare quando si condivide un link.
 - `whatsapp`: numero con il prefisso +39. Finché è vuoto, il sito propone "Copia il messaggio". Quando c'è, il bottone diventa "Invia su WhatsApp" con il messaggio già scritto.
 - `instagram`: facoltativo. Se è vuoto il link non compare.
+- `titolare` ed `email`: chi gestisce il sito e dove scrivergli. Compaiono nella pagina "Gestione dei dati" (`src/pagine/Privacy.vue`, indirizzo `/privacy`). Senza `titolare` la pagina mostra "[nome da inserire]". Senza `email` il contatto è WhatsApp. Se si aggiunge un servizio esterno, come statistiche o mappe, va scritto anche in quella pagina.
 
 ## Aggiungere una collezione
 
@@ -54,10 +57,11 @@ Per ogni pezzo:
 | Campo | Cosa fa |
 | --- | --- |
 | `foto` | Nome del file senza estensione |
-| `prezzo` | Un numero, per esempio `45`. Con `null` compare "Prezzo su richiesta" |
+| `prezzo` | Un numero, per esempio `45`. Con `null` non compare. Accanto al bottone c'è sempre il modo di scrivere su WhatsApp: "Contattami per maggiori informazioni", oppure "scrivimi direttamente" dove il bottone è "Compila la richiesta" |
 | `materiali` | Gli `id` di `tessuti.json`: collegano la borsa all'enciclopedia |
-| `possibili` | Facoltativo: gli `id` dei tessuti con cui si può rifare la borsa. Compaiono nella scheda e nel passo "Filo", al posto di "Li scegliamo insieme" |
-| `cambia` | Che cosa si può scegliere: `["colore", "filo"]`, solo `["colore"]` oppure `[]`. Senza `"filo"` il percorso dice che la borsa si fa solo con il filo della foto; senza `"colore"` il passo del colore si salta |
+| `possibili` | Facoltativo: gli `id` dei tessuti con cui si può rifare la borsa. Compaiono nella scheda, solo da leggere, e si scelgono nel passo "Materiale" |
+| `altri` | Facoltativo: una frase sotto ai materiali possibili, per esempio se vanno bene anche altri |
+| `cambia` | Che cosa si può scegliere: `["colore", "filo"]`, solo `["colore"]` oppure `[]`. Senza `"filo"` il percorso dice che la borsa si fa solo con il materiale della foto; senza `"colore"` il passo del colore si salta |
 | `occasioni` | Per chi non sa scegliere: `giorni`, `sera`, `mare`, `regalo` (anche più di una) |
 | `porto` | Come si porta: `mano` oppure `spalla` |
 | `percorso` | `false` per lasciare il pezzo fuori dal percorso, come la pallina di Natale |
@@ -68,16 +72,16 @@ La pagina iniziale mostra al massimo 4 pezzi per collezione, poi compare il link
 ### Che cosa succede quando si tocca una borsa
 
 - **Nella pagina iniziale** la borsa entra nel percorso, già scelta, e la pagina scende lì. I pezzi con `"percorso": false` aprono la scheda.
-- **In Collezioni e in Tessuti** si apre la scheda (`src/componenti/Scheda.vue`): materiale, materiali possibili, colore e il bottone "Richiedi". Il bottone porta al percorso della pagina iniziale con la borsa già scelta, al primo passo ancora da decidere (`richiedi` in `src/lib/percorso.js`).
-- **"Fammi una domanda"**, in fondo a ogni pagina, apre il modulo che prepara un messaggio per WhatsApp. "Richiedi" nel menu e nella prima schermata porta invece al percorso guidato (`vaiAlPercorso` in `src/lib/percorso.js`). Il testo della fascia sta in `src/componenti/Piede.vue`.
+- **In Collezioni e in Filati**, toccando una borsa, si apre la scheda (`src/componenti/Scheda.vue`): nome, materiale della foto, altri materiali possibili e colori, solo da guardare, il bottone "Compila la richiesta" e, sotto, "oppure scrivimi direttamente", che apre la chat WhatsApp vuota. Il bottone porta al percorso della pagina iniziale con la borsa già scelta: colore e filo si decidono solo lì (`richiedi` in `src/lib/percorso.js`).
+- **"Fammi una domanda"**, in fondo a ogni pagina, e "Contattami", nel menu, aprono la chat WhatsApp senza messaggio già scritto. "Richiedi la tua borsa" nella prima schermata porta invece al percorso guidato (`vaiAlPercorso` in `src/lib/percorso.js`). Il testo della fascia sta in `src/componenti/Piede.vue`.
 
-### Il percorso "Ti serve un aiuto a decidere la tua prossima borsetta?"
+### Il percorso "Creiamo la tua prossima borsetta"
 
-Quattro passi: modello, colore, filo e richiesta. A ogni passo il filo fa un nodo, e toccando un nodo si torna indietro. Alla fine il messaggio per WhatsApp è già scritto. Chi non ha ancora un modello risponde a due domande e riceve due consigli: contano i campi `occasioni` e `porto` di ogni pezzo. Le scelte e le regole stanno in `src/lib/percorso.js`, l'aspetto in `src/componenti/Percorso.vue`.
+Quattro passi: modello, materiale, colore e richiesta. È l'unico posto del sito dove si sceglie e si prepara il messaggio. A ogni passo il filo fa un nodo, e toccando un nodo si torna indietro. Alla fine il messaggio per WhatsApp è già scritto. Chi non ha ancora un modello risponde a due domande e riceve due consigli: contano i campi `occasioni` e `porto` di ogni pezzo. Le scelte e le regole stanno in `src/lib/percorso.js`, l'aspetto in `src/componenti/Percorso.vue`.
 
-Prima del percorso c'è **Sei indeciso sul colore?** (`src/componenti/ProvaColori.vue`): la clutch a cui si cambia colore, con i colori divisi in gruppi. Il colore toccato lì si ritrova già scelto sulla borsa che si prende dopo, e il suo bottone entra nel percorso con borsa e colore già scelti. Sul telefono si vede un gruppo alla volta, con i nomi sotto ai gomitoli.
+Prima del percorso c'è **Sei indeciso sul colore?** (`src/componenti/ProvaColori.vue`): la clutch a cui si cambia colore, con i colori divisi in gruppi. Il colore toccato lì si ritrova già scelto sulla borsa che si prende dopo, e il suo bottone entra nel percorso con borsa e colore già scelti: si dice solo il materiale e si arriva alla richiesta. Sul telefono si vede un gruppo alla volta, con i nomi sotto ai gomitoli.
 
-I colori stanno in `src/data/colori.json`: `nome` finisce nel messaggio, `hex` è il colore sullo schermo, `lana` quello della borsetta 3D, `scena` il fondo che compare dietro alla clutch (scritto come `#662c26`; la scritta diventa chiara o scura da sola), `gruppo` dice sotto quale nome sta il gomitolo. I nomi dei gruppi e il loro ordine sono in `gruppi`, in cima al file. Una sola borsa cambia colore davvero (`pezzo`, oggi Panna), perché serve la foto senza sfondo; sulle altre compare un ritaglio del colore scelto, con i punti del tessuto indicato in `punti`. Per usare un'altra borsa metti il suo PNG senza sfondo in `foto-originali/colora/`, lancia `npm run foto` e cambia `foto` e `pezzo`.
+I colori stanno in `src/data/colori.json`: `nome` finisce nel messaggio, `hex` è il colore sullo schermo, `lana` quello della borsetta 3D, `scena` il fondo che compare dietro alla clutch (scritto come `#662c26`; la scritta diventa chiara o scura da sola), `gruppo` dice sotto quale nome sta il gomitolo. I nomi dei gruppi e il loro ordine sono in `gruppi`, in cima al file. Una sola borsa cambia colore davvero (`pezzo`, oggi Panna), perché serve la foto senza sfondo; sulle altre la foto resta com'è e si legge il nome del colore. Per usare un'altra borsa metti il suo PNG senza sfondo in `foto-originali/colora/`, lancia `npm run foto` e cambia `foto` e `pezzo`.
 
 ### La borsetta 3D in apertura
 
@@ -96,6 +100,10 @@ Se un telefono non riesce a mostrare il 3D, al suo posto compare la foto di Pann
 
 La grandezza si decide in `misura()`, dentro `src/componenti/Apertura.vue`: sui portatili la borsa è grande e copre un pezzo di "Domus", dai 1800 pixel in su (PC fissi) è più piccola per non finire sopra alle scritte.
 
+### Le grandezze dei testi
+
+Stanno tutte in cima a `src/style.css`. Si parte dai 17px del testo normale (`--t-testo`) e ogni gradino è il precedente per 1,2 (`--scala`): `--t-foto`, `--t-piccolo`, `--t-testo`, `--t-grande` e i titoli da `--titolo-1` a `--titolo-6`. I titoli di pagina usano `--t-pagina`, quelli di sezione `--t-sezione`. Per ingrandire tutto basta cambiare `--t-testo`. Sono fuori scala solo il nome "Domus" e quello del colore, che riempiono lo schermo.
+
 ### I cambi di sezione
 
 Sono tagli di forbici un po' storti, disegnati da `src/componenti/Bordo.vue`. Ognuno ha un `seme`: cambiando quella parola cambia la forma del taglio.
@@ -108,9 +116,9 @@ Se un telefono o un computer va a scatti, il sito toglie le animazioni un gradin
 
 1. Metti una foto ravvicinata del tessuto in `foto-originali/tessuti/` (per esempio `rafia.jpg`) e lancia `npm run foto`.
 2. In `src/data/tessuti.json` aggiungi la voce, oppure completa una di quelle già scritte, con `"foto": "rafia"`.
-3. Nella borsa fatta con quel tessuto scrivi il suo `id` in `materiali`.
+3. Nella borsa fatta con quel tessuto scrivi il suo `id` in `materiali`; in quelle che si possono rifare così, scrivilo in `possibili`. Le borse compaiono da sole sotto al materiale, in "Si usa per".
 
-Le voci senza `foto` sono bozze: restano nel file ma non compaiono sul sito. `voti`, `origine` e `fotoAI` sono facoltativi. Ricerca e filtri compaiono da soli quando i campioni sono almeno 5.
+Le voci senza `foto` sono bozze: restano nel file ma non compaiono sul sito. Per mostrarle lo stesso, con "Foto in arrivo", scrivi `"fotoInArrivo": true`: quando la foto c'è, quella riga si toglie. Sul sito si leggono `nome` e `inBreve`; gli altri testi (`descrizione`, `cura`, `voti`, `origine`, `perfettoPer`, `curiosita`…) restano nel file ma non compaiono. `fotoAI` è facoltativo.
 
 ## Pubblicare su GitHub Pages
 
@@ -118,7 +126,7 @@ Le voci senza `foto` sono bozze: restano nel file ma non compaiono sul sito. `vo
 2. Nel repository apri Settings, poi Pages, e in Source scegli **GitHub Actions**.
 3. A ogni modifica caricata il sito si aggiorna da solo. L'indirizzo compare nella stessa pagina.
 
-Gli indirizzi sono puliti, senza `#`: quando si pubblica viene creata una pagina per ogni collezione e per ogni tessuto. I vecchi link col `#` portano da soli a quelli nuovi.
+Gli indirizzi sono puliti, senza `#`: quando si pubblica viene creata una pagina per ogni collezione. I materiali stanno tutti in `/tessuti`, e `/tessuti#lycra` porta a uno preciso. I vecchi link col `#` portano da soli a quelli nuovi.
 
 ## Google e la sitemap
 
@@ -135,6 +143,41 @@ Per farsi trovare prima, una volta sola:
 La cartella `foto-originali` resta solo sul tuo computer: conservane una copia.
 
 ## Novità
+
+### Update 1.3 (1 gennaio 2027)
+
+**Scegliere e richiedere una borsa**
+
+- Nel percorso si sceglie prima il materiale e poi il colore. Il titolo ora è "Creiamo la tua prossima borsetta".
+- Per ogni borsa ci sono i materiali con cui si può fare davvero. Chi non sa decidere tocca "Consigliami tu" per il materiale o "Sono indeciso" per il colore.
+- Nome e note sono segnati come facoltativi.
+- La scheda di una borsa serve solo a conoscerla: materiale della foto, altri materiali possibili e colori. Sotto ci sono "Compila la richiesta" e "oppure scrivimi direttamente".
+- "Contattami" nel menu e "Fammi una domanda" in fondo alle pagine aprono la chat WhatsApp senza messaggio già scritto.
+- Al posto di "Prezzo su richiesta" c'è "Contattami per maggiori informazioni", che apre la chat.
+- Tolte le descrizioni delle borse.
+
+**Filati**
+
+- L'enciclopedia dei tessuti ora si chiama "L'enciclopedia dei Filati". I materiali non si aprono più: sotto a ognuno ci sono le borse in cui si usa.
+- Cinque materiali nuovi, con la foto in arrivo: cordino thai, ecopelle, metallizzato, cotone rigido e cotone morbido.
+
+**Gestione dei dati**
+
+- Pagina nuova, collegata in fondo al sito: chi gestisce i dati, che cosa registra GitHub, che cosa succede quando si scrive su WhatsApp e che cosa si può chiedere.
+
+**Telefono e aspetto**
+
+- Sul telefono il passo del colore ha la foto a sinistra e i colori a destra, con cerchi più grandi.
+- Le borse della pagina iniziale scorrono di lato con meno lavoro per il telefono, e il sito si accorge dei rallentamenti anche lì.
+- Il gomitolo del menu resta fermo mentre si passa da una scelta all'altra.
+- In "Sei indeciso sul colore?" il cerchio scelto non tocca più quelli accanto.
+- Tutti i testi seguono la stessa scala di grandezze, e bottoni e foto non si selezionano più per sbaglio.
+
+**Dietro le quinte**
+
+- I singoli materiali non hanno più una pagina loro: i vecchi indirizzi portano al punto giusto di `/tessuti`.
+- Campi nuovi: `altri` nelle collezioni, `fotoInArrivo` nei tessuti, `titolare` ed `email` in `sito.json`.
+- Tolti il modulo dei messaggi nella finestra delle borse, la ricerca e i filtri dei tessuti e il ritaglio di stoffa sopra alle foto.
 
 ### Update 1.2 (28 dicembre 2026)
 

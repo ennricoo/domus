@@ -7,8 +7,9 @@ import App from './App.vue'
 import Home from './pagine/Home.vue'
 import Collezione from './pagine/Collezione.vue'
 import Collezioni from './pagine/Collezioni.vue'
+import Privacy from './pagine/Privacy.vue'
 import Tessuti from './pagine/Tessuti.vue'
-import { collezioni, sito, tessuti } from './lib/dati'
+import { collezioni, sito, tessuti, trovaTessuto } from './lib/dati'
 import { calma, spunta } from './lib/movimento'
 import { sorveglia } from './lib/potenza'
 import { elencoPagine, trovaPagina } from './lib/seo'
@@ -29,14 +30,16 @@ const router = createRouter({
       props: true,
       beforeEnter: (to) => collezioni.some((c) => c.id === to.params.id) || { name: 'home' },
     },
-    { path: '/tessuti/:id?', name: 'tessuti', component: Tessuti, props: true },
+    { path: '/tessuti', name: 'tessuti', component: Tessuti },
+    { path: '/tessuti/:id', redirect: (to) => ({ path: '/tessuti', hash: `#${to.params.id}` }) }, // i vecchi indirizzi dei singoli materiali
+    { path: '/privacy', name: 'privacy', component: Privacy },
     { path: '/:altro(.*)*', redirect: '/' },
   ],
   scrollBehavior(to, from, salvata) {
     if (salvata) return salvata
     if (to.query.a === 'percorso') return { el: '#percorso', top: 94, behavior: 'instant' } // si arriva da "Richiedi", dietro al sipario
     if (to.query.a) return { el: `#${CSS.escape(to.query.a)}`, top: 60, behavior: calma ? 'auto' : 'smooth' }
-    if (to.name === 'tessuti' && from.name === 'tessuti') return false
+    if (to.name === 'tessuti' && trovaTessuto(to.hash.slice(1))) return { el: `#${CSS.escape(to.hash.slice(1))}`, top: 100, behavior: 'instant' }
     return { top: 0 }
   },
 })

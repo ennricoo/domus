@@ -35,20 +35,22 @@ export const { anno: annoNuovo, collezioni: nuove } = anni[0]
 export const pezzi = collezioni.flatMap((c) => c.pezzi)
 export { sito }
 
-const tutti = tuttiITessuti.map((t) => (t.foto ? { ...t, grande: formati((f) => `${base}foto/tessuti/${t.foto}.${f}`), piccola: formati((f) => `${base}foto/tessuti/${t.foto}-p.${f}`) } : t))
-// Nell'enciclopedia entrano solo i tessuti con una foto vera (campo "foto").
-export const tessuti = tutti.filter((t) => t.foto)
+const tutti = tuttiITessuti.map((t) => (t.foto ? { ...t, piccola: formati((f) => `${base}foto/tessuti/${t.foto}-p.${f}`) } : t))
+// Nell'enciclopedia entrano i tessuti con una foto vera (campo "foto") e quelli che la aspettano ("fotoInArrivo": true).
+export const tessuti = tutti.filter((t) => t.foto || t.fotoInArrivo)
 
 export const trovaTessuto = (id) => tessuti.find((t) => t.id === id)
 // Il nome si scrive anche per i tessuti ancora senza foto
 export const nomeTessuto = (id) => tutti.find((t) => t.id === id)?.nome ?? id
 // I materiali con cui si può fare una borsa: campo "possibili" del pezzo
 export const possibiliDi = (pezzo) => (pezzo?.possibili ?? []).map((id) => tutti.find((t) => t.id === id)).filter(Boolean)
-export const pezziCon = (id) => pezzi.filter((p) => p.materiali?.includes(id))
+// Le borse che si possono avere in un materiale: prima quelle che in foto sono fatte proprio così
+export const pezziCon = (id) => [...pezzi.filter((p) => p.materiali?.includes(id)), ...pezzi.filter((p) => !p.materiali?.includes(id) && p.possibili?.includes(id))]
 // Il gomitolo non ha sfondo: al posto del JPG c'è il PNG
 export const gomitolo = `${base}gomitolo.png`
 export const misureGomitolo = { avif: `${base}gomitolo.avif`, webp: `${base}gomitolo.webp` }
 
 export const numeroWhatsapp = String(sito.whatsapp ?? '').replace(/\D/g, '')
-export const linkWhatsapp = (testo) =>
-  numeroWhatsapp ? `https://wa.me/${numeroWhatsapp}?text=${encodeURIComponent(testo)}` : null
+// Senza testo apre la chat vuota
+export const linkWhatsapp = (testo = '') =>
+  numeroWhatsapp ? `https://wa.me/${numeroWhatsapp}${testo && `?text=${encodeURIComponent(testo)}`}` : null

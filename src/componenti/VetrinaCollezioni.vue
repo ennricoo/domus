@@ -1,7 +1,7 @@
 <script setup>
 // Le collezioni dell'anno in una sola fascia: si cambia con le linguette, e cambiano colori e animazione.
 // Le borse stanno a ventaglio. Quella sotto al mouse viene avanti in 3D e si inclina seguendo il cursore; le altre si scostano e vanno in ombra.
-// Sul telefono succede scorrendo: viene avanti quella al centro. Se il pezzo è uno solo sta in grande, con la sua descrizione.
+// Sul telefono succede scorrendo: viene avanti quella al centro. Se il pezzo è uno solo sta in grande, con il suo materiale.
 // Toccando una borsa si scende al percorso, con quel modello già scelto. Chi nel percorso non c'è apre la sua scheda.
 import { computed, nextTick, onBeforeUnmount, ref } from 'vue'
 import gsap from 'gsap'
@@ -98,10 +98,10 @@ function scegli(id, e) {
             <button class="carta" :aria-label="`Scegli ${p.nome}, ${p.tipo}`" @focus="daTastiera(i, $event)" @blur="porta(-1)" @click="prendi(p)">
               <span class="corpo"><span class="piano">
                 <span class="foto">
-                  <Foto v-if="!rotte.has(p.chiave)" :misure="p.misure" sizes="(max-width: 899px) 74vw, 400px"><img :src="p.piccola" :srcset="p.misure.jpg" sizes="(max-width: 899px) 74vw, 400px" :alt="p.alt" :style="{ objectPosition: p.fuoco }" loading="lazy" @error="rotte.add(p.chiave)" /></Foto>
+                  <Foto v-if="!rotte.has(p.chiave)" :misure="p.misure" sizes="(max-width: 899px) 66vw, 400px"><img :src="p.piccola" :srcset="p.misure.jpg" sizes="(max-width: 899px) 66vw, 400px" :alt="p.alt" :style="{ objectPosition: p.fuoco }" loading="lazy" decoding="async" @error="rotte.add(p.chiave)" /></Foto>
                   <Foto v-else :misure="misureGomitolo"><img class="manca" :src="gomitolo" alt="Foto in arrivo" /></Foto>
-                  <span class="ombra" />
                 </span>
+                <span class="ombra" />
                 <i v-if="p.fotoAI">Sfondo modificato con AI</i>
                 <span class="etichetta">{{ p.nome }}</span>
                 <span class="vai">La voglio</span>
@@ -123,25 +123,24 @@ function scegli(id, e) {
 .collezioni { background: var(--fondo); color: var(--testo); transition: background-color 0.5s, color 0.3s; }
 .dentro { --aria: clamp(24px, 4.6svh, 44px); position: relative; z-index: 1; }
 .testa { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 32px; }
-h2 { font-size: clamp(2rem, min(4vw, 7svh), 3.4rem); }
 .linguette { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 4px; margin: -4px; }
-.linguette button { flex: none; min-height: 48px; padding: 8px 20px; border: 2px dashed currentColor; border-radius: 99px; font: 600 1.08rem/1 var(--titoli); word-spacing: var(--respiro); transition: transform 0.4s var(--molla), scale 0.16s ease-out; }
+.linguette button { flex: none; min-height: 48px; padding: 8px 20px; border: 2px dashed currentColor; border-radius: 99px; font: 600 var(--t-testo)/1 var(--titoli); word-spacing: var(--respiro); transition: transform 0.4s var(--molla), scale 0.16s ease-out; }
 .linguette button:active { scale: 0.95; }
 .linguette button[aria-selected='true'] { background: var(--accento); color: var(--scuro); border-style: solid; border-color: var(--accento); }
 
 .pezzi { --vuoto: clamp(14px, 1.6vw, 22px); --spazio: clamp(50px, 5.2vw, 72px); list-style: none; display: flex; gap: var(--vuoto); max-width: calc(340px * var(--n) + var(--vuoto) * (var(--n) - 1)); margin: var(--spazio) 0 calc(var(--spazio) + 4px); padding: 0; }
 li { position: relative; flex: 1 1 0; animation: arriva 0.75s var(--molla) calc(var(--i) * 0.08s) backwards; }
 @keyframes arriva { from { transform: translateY(90px) rotate(8deg) scale(0.8); opacity: 0; } }
-.carta { display: block; width: 100%; aspect-ratio: 4 / 5; border-radius: 30px; }
+.carta { display: block; width: 100%; aspect-ratio: 4 / 5; border-radius: var(--a-grande); }
 /* Tre strati: il corpo prende la posa, il piano si inclina col cursore, e sopra galleggiano il nome e "La voglio" */
 .corpo, .piano { display: block; position: relative; width: 100%; height: 100%; transform-style: preserve-3d; pointer-events: none; }
 .corpo { transition: transform 0.65s cubic-bezier(0.22, 1.12, 0.36, 1); }
-.foto { position: absolute; inset: 0; overflow: hidden; border-radius: 26px; box-shadow: 0 10px 24px -8px rgb(30 10 8 / 0.45); transition: box-shadow 0.4s; } /* l'ombra stacca dal fondo anche le foto dello stesso colore */
+.foto { position: absolute; inset: 0; overflow: hidden; border-radius: var(--a-grande); box-shadow: 0 10px 24px -8px rgb(30 10 8 / 0.45); transition: box-shadow 0.4s; } /* l'ombra stacca dal fondo anche le foto dello stesso colore */
 .foto img { width: 100%; height: 100%; object-fit: cover; }
 .foto .manca { background: var(--giallo); object-fit: contain; padding: 20%; }
-.ombra { position: absolute; inset: 0; background: var(--scuro); opacity: 0; transition: opacity 0.4s; }
-.piano i { position: absolute; left: 12px; top: 12px; background: var(--panna); color: var(--scuro); font: 800 0.75rem/1.3 var(--testi); padding: 3px 9px; border-radius: 99px; }
-.etichetta, .vai { position: absolute; left: 14px; bottom: 14px; font: 600 1.12rem/1 var(--titoli); word-spacing: var(--respiro); padding: 11px 16px; border-radius: 99px; transition: transform 0.55s cubic-bezier(0.22, 1.2, 0.36, 1), opacity 0.2s; }
+.ombra { position: absolute; inset: 0; border-radius: var(--a-grande); background: var(--scuro); opacity: 0; transition: opacity 0.4s; }
+.piano i { position: absolute; left: 12px; top: 12px; background: var(--panna); color: var(--scuro); font: 800 var(--t-foto)/1.3 var(--testi); padding: 3px 9px; border-radius: 99px; }
+.etichetta, .vai { position: absolute; left: 14px; bottom: 14px; font: 600 var(--t-testo)/1 var(--titoli); word-spacing: var(--respiro); padding: 11px 16px; border-radius: 99px; transition: transform 0.55s cubic-bezier(0.22, 1.2, 0.36, 1), opacity 0.2s; }
 .etichetta { background: var(--panna); color: var(--scuro); }
 .vai { background: var(--giallo); color: var(--scuro); opacity: 0; transform: translateY(40px); }
 
@@ -162,7 +161,7 @@ li { position: relative; flex: 1 1 0; animation: arriva 0.75s var(--molla) calc(
   .davanti .etichetta { transform: translate3d(0, -48px, 62px); }
   .davanti .vai { opacity: 1; transform: translateZ(88px); }
 }
-/* Un pezzo solo: foto a sinistra, accanto nome, descrizione e bottone */
+/* Un pezzo solo: foto a sinistra, accanto nome, materiale e bottone */
 article.uno { margin-top: var(--aria); animation: arriva 0.75s var(--molla) backwards; }
 @media (min-width: 641px) {
   article.uno { grid-template: auto / minmax(0, calc(58svh * 0.8)) minmax(0, 30em); justify-content: start; }
@@ -179,12 +178,17 @@ article.uno { margin-top: var(--aria); animation: arriva 0.75s var(--molla) back
   /* La carta larga --l si ferma al centro: per questo ai lati resta mezzo schermo meno mezza carta */
   .pezzi { --l: min(70vw, clamp(200px, 48svh, 340px)); gap: 0; max-width: none; overflow: auto hidden; scroll-snap-type: x mandatory; scrollbar-width: none; margin: 4px calc(-1 * var(--bordi)) -24px; padding: 26px calc(50% - var(--l) / 2) 50px; }
   li { flex: 0 0 var(--l); scroll-snap-align: center; }
-  .etichetta { transform: translateY(-48px); }
-  .vai { opacity: 1; transform: none; }
+  .corpo, .piano { transform-style: flat; } /* qui i livelli 3D dentro alla carta non servono: ogni carta è un'immagine sola da muovere */
+  /* Il nome è una scritta sulla foto, scurita in basso per leggerla; l'unico bottone è "La voglio", sulla stessa riga */
+  .foto::after { content: ''; position: absolute; inset: 55% 0 0; background: linear-gradient(transparent, rgb(40 14 10 / 0.82)); }
+  .etichetta { display: grid; align-content: center; left: 18px; min-height: 40px; max-width: calc(100% - 148px); padding: 0; line-height: 1.1; text-align: left; background: none; color: var(--panna); }
+  .vai { left: auto; right: 14px; opacity: 1; transform: none; }
   article.uno { margin-top: 24px; }
   .tutti { position: relative; z-index: 1; margin-top: 10px; }
 }
-/* Viene avanti la borsa al centro, le altre girano di lato e vanno in ombra */
+/* Viene avanti la borsa al centro, le altre girano di lato e vanno in ombra.
+   Solo transform e opacity: con altre proprietà (anche z-index) il telefono deve rifare i conti a ogni fotogramma e va a scatti.
+   Lo spostamento di lato è al 27%: di più le carte si coprirebbero, e servirebbe z-index */
 @supports (animation-timeline: view()) {
   @media (max-width: 899px) and (prefers-reduced-motion: no-preference) {
     li { view-timeline: --carta inline; }
@@ -193,9 +197,9 @@ article.uno { margin-top: var(--aria); animation: arriva 0.75s var(--molla) back
   }
 }
 @keyframes sfila {
-  0% { transform: perspective(800px) translate3d(-30%, 0, -230px) rotateY(-58deg); z-index: 0; }
-  47%, 53% { transform: perspective(800px) translateZ(46px); z-index: 5; }
-  100% { transform: perspective(800px) translate3d(30%, 0, -230px) rotateY(58deg); z-index: 0; }
+  0% { transform: perspective(800px) translate3d(-27%, 0, -230px) rotateY(-58deg); }
+  47%, 53% { transform: perspective(800px) translateZ(46px); }
+  100% { transform: perspective(800px) translate3d(27%, 0, -230px) rotateY(58deg); }
 }
 @keyframes ombra { 0%, 100% { opacity: 0.6; } 46%, 54% { opacity: 0; } }
 /* Dispositivi lenti o movimento ridotto: niente 3D, compare solo "La voglio" */

@@ -26,7 +26,6 @@
     "id": "cordino-piatto",
     "nome": "Cordino piatto",
     "foto": "cordino-piatto",
-    "fotoAI": true,
     "tipo": "filato",
     "stagioni": [
       "primavera",
@@ -395,5 +394,90 @@
     "perfettoPer": "Fondi, tasche, manici rinforzati",
     "cura": "A freddo e al rovescio, con colori simili.",
     "curiosita": "Secondo la tradizione, denim viene da de Nîmes e jeans dal nome francese di Genova."
+  },
+  {
+    "id": "cordino-thai",
+    "nome": "Cordino thai",
+    "fotoInArrivo": true,
+    "tipo": "filato",
+    "origine": "sintetica",
+    "stagioni": [
+      "primavera",
+      "estate",
+      "autunno",
+      "inverno"
+    ],
+    "inBreve": "Un cordino liscio e leggero, che scorre bene sull’uncinetto.",
+    "descrizione": "È una cordicella sintetica, di solito in polipropilene. Cede poco: i punti restano ben definiti e la borsa tiene la sua forma.",
+    "perfettoPer": "Zainetti, borse a nodo e clutch",
+    "cura": "A mano in acqua fredda. Asciugare in piano, lontano dal ferro caldo.",
+    "curiosita": "Il polipropilene è più leggero dell’acqua: galleggia."
+  },
+  {
+    "id": "ecopelle",
+    "nome": "Ecopelle",
+    "fotoInArrivo": true,
+    "tipo": "tessuto",
+    "origine": "sintetica",
+    "stagioni": [
+      "primavera",
+      "estate",
+      "autunno",
+      "inverno"
+    ],
+    "inBreve": "L’aspetto della pelle, in un filo da lavorare all’uncinetto.",
+    "descrizione": "È un materiale sintetico che ricorda la pelle. In strisce morbide si lavora all’uncinetto e dà alla borsa un aspetto elegante, con i punti grandi bene in vista.",
+    "perfettoPer": "Pouch bag e clutch",
+    "cura": "Un panno umido, senza metterla in ammollo. Lontano da ferro e asciugatrice."
+  },
+  {
+    "id": "metallizzato",
+    "nome": "Metallizzato",
+    "fotoInArrivo": true,
+    "tipo": "tessuto",
+    "origine": "sintetica",
+    "stagioni": [
+      "primavera",
+      "estate",
+      "autunno",
+      "inverno"
+    ],
+    "inBreve": "Prende luce a ogni movimento.",
+    "descrizione": "Ha una superficie lucida che riflette la luce, e il colore sembra cambiare mentre ti muovi. Su una borsa semplice basta da solo a farsi notare.",
+    "perfettoPer": "Pouch bag, clutch e borse da sera",
+    "cura": "A mano in acqua fredda, senza strofinare e senza candeggina. Lontano dal ferro."
+  },
+  {
+    "id": "cotone-rigido",
+    "nome": "Cotone rigido",
+    "fotoInArrivo": true,
+    "tipo": "filato",
+    "origine": "vegetale",
+    "stagioni": [
+      "primavera",
+      "estate"
+    ],
+    "inBreve": "Cotone sostenuto, che tiene la forma.",
+    "descrizione": "È cotone più compatto e meno cedevole di quello morbido. I punti restano nitidi e i rilievi si vedono bene.",
+    "perfettoPer": "Borsette dalla forma decisa, come la Conchiglia",
+    "cura": "A mano in acqua fredda. Asciugare in piano, rimettendola in forma con le mani.",
+    "curiosita": "Il cotone da bagnato è più resistente che da asciutto."
+  },
+  {
+    "id": "cotone-morbido",
+    "nome": "Cotone morbido",
+    "fotoInArrivo": true,
+    "tipo": "filato",
+    "origine": "vegetale",
+    "stagioni": [
+      "primavera",
+      "estate",
+      "autunno",
+      "inverno"
+    ],
+    "inBreve": "Soffice tra le dita, preciso nei punti.",
+    "descrizione": "Viene dalla capsula soffice che protegge i semi della pianta. È piacevole da toccare e adatto ai lavori piccoli, dove ogni punto si deve vedere.",
+    "perfettoPer": "Decorazioni e piccoli accessori, come la pallina di Natale",
+    "cura": "A mano in acqua fredda. Asciugare in piano."
   }
 ]

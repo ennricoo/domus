@@ -15,7 +15,7 @@
       "foto": "pallina",
       "alt": "Pallina di Natale all’uncinetto verde, rossa e bianca con un fiore al centro",
       "descrizione": "Un fiore panna e rosso su fondo verde. Se cade non si rompe: rimbalza. Gatti e bambini approvano.",
-      "materiali": [],
+      "materiali": ["cotone-morbido"],
       "percorso": false,
       "prezzo": null
     }
