@@ -1,5 +1,5 @@
 <script setup>
-// La scheda di una borsa, che si apre dalle Collezioni: nome, materiali, colori e il bottone che porta al percorso. Qui non si sceglie niente: colore e filo si decidono solo lì.
+// La scheda di una borsa, che si apre toccandola in home, in Collezioni e in Filati: nome, materiali, colori e il bottone che porta al percorso. Qui non si sceglie niente: colore e filo si decidono solo lì.
 // "materiali", "possibili" e "cambia" si scrivono in src/data/collezioni. Dove manca un dato la scheda invita a chiederlo, non inventa
 import { computed } from 'vue'
 import dati from '../data/colori.json'

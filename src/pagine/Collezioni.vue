@@ -13,7 +13,7 @@ const vai = (anno) => document.getElementById(`anno-${anno}`).scrollIntoView({ b
 </script>
 
 <template>
-  <div class="galleria">
+  <div>
     <section v-for="({ anno, collezioni }, n) in anni" :key="anno" class="fascia" :class="{ prima: !n }" :aria-labelledby="`anno-${anno}`">
       <Bordo v-if="n" :seme="`anno-${anno}`" :sale="n % 2 ? 'destra' : 'sinistra'" />
       <div class="dentro">

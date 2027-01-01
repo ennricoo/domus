@@ -3,13 +3,11 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { gomitolo, linkWhatsapp, misureGomitolo, numeroWhatsapp, sito } from '../lib/dati'
 import Foto from './Foto.vue'
-import { vaiAlPercorso } from '../lib/percorso'
 
 // In cima alla pagina il gomitolo non si vede: entra appena si scende e srotola il filo.
 const testata = ref()
 const filo = ref()
 const palla = ref()
-const scesa = ref(false)
 const partito = ref(false)
 // In apertura il nome è già enorme sullo schermo: nella barra gomitolo e nome compaiono insieme appena quello grande è uscito di vista
 const oltre = ref(false)
@@ -32,7 +30,7 @@ const menu = ref()
 const spazio = ref(0)
 const pronto = ref(false) // al primo caricamento il menu è già al suo posto, senza scivolare
 // Le posizioni si leggono solo quando cambia la pagina: farlo a ogni fotogramma rallenta lo scorrimento
-let m = { tot: 0, larga: 0, barra: 0, nome: Infinity, zone: [], percorso: null }
+let m = { tot: 0, larga: 0, barra: 0, nome: Infinity, percorso: null }
 const dove = (s) => {
   const r = s.getBoundingClientRect()
   return { su: r.top + scrollY, giu: r.bottom + scrollY }
@@ -46,7 +44,6 @@ function misura() {
     larga: document.documentElement.clientWidth,
     barra: testata.value.offsetHeight,
     nome: nome ? dove(nome).giu : Infinity,
-    zone: [...document.querySelectorAll('.gioca, .percorso, .collezioni, .collezione, .galleria, .enciclopedia, .datiPersonali')].map(dove),
     percorso: percorso && dove(percorso),
   }
   const bordo = (el) => parseFloat(getComputedStyle(el).paddingLeft)
@@ -82,7 +79,7 @@ function lascia() {
 let id = 0
 function aggiorna() {
   id = 0
-  const { tot, larga } = m
+  const { larga } = m
   const y = scrollY
   if (!fermo) {
     const x = strada(y) * (larga - 34)
@@ -91,9 +88,6 @@ function aggiorna() {
   }
   partito.value = y > 6
   oltre.value = m.nome - y <= m.barra
-  // Il bottone fisso si toglie di mezzo dove ce n'è già uno: tra le borse, nella prova colori e nel percorso. Nelle pagine Filati e Gestione dei dati perché lì si legge soltanto
-  const gioca = m.zone.some((z) => z.su - y < innerHeight * 0.75 && z.giu - y > innerHeight * 0.5)
-  scesa.value = y > innerHeight * 0.7 && y < tot - 420 && !gioca
 }
 const chiedi = () => (id ||= requestAnimationFrame(aggiorna))
 let ro
@@ -146,7 +140,6 @@ onBeforeUnmount(() => {
       <i ref="filo" /><Foto :misure="misureGomitolo"><img ref="palla" :src="gomitolo" alt="" width="34" height="34" /></Foto>
     </div>
   </header>
-  <button class="bottone fluttua" :class="{ su: scesa }" :tabindex="scesa ? 0 : -1" :aria-hidden="!scesa" @click="vaiAlPercorso(router)">Richiedi la tua borsa</button>
 </template>
 
 <style scoped>
@@ -199,7 +192,6 @@ nav a::after {
 .avanzamento i { position: absolute; inset: 0; background: repeating-linear-gradient(115deg, var(--marrone) 0 7px, var(--arancio) 7px 10px); clip-path: inset(0 100% 0 0); }
 .avanzamento img { position: absolute; top: -14px; left: 0; translate: -44px 0; scale: 0.4; transition: translate 0.5s var(--molla), scale 0.5s var(--molla); }
 .avanzamento.partito img { translate: 0 0; scale: 1; }
-.fluttua { display: none; }
 
 /* L'hamburger: tre fili che si incrociano in una X. La tendina si srotola da sotto la barra, dietro al gomitolo */
 .apri { display: none; place-items: center; width: 48px; height: 48px; margin: -2px -10px -2px 0; border-radius: 50%; transition: opacity 0.25s 0.15s, visibility 0.25s 0.15s, scale 0.16s ease-out; }
@@ -222,18 +214,6 @@ nav a::after {
   header { gap: 8px; }
   .marchio span { font-size: var(--t-grande); }
   .marchio img { width: 40px; height: 40px; }
-  .fluttua {
-    display: flex;
-    position: fixed;
-    z-index: 40;
-    inset: auto max(16px, var(--tacca)) calc(14px + env(safe-area-inset-bottom));
-    background: var(--panna);
-    color: var(--scuro);
-    box-shadow: 0 0 0 3px var(--scuro), 0 7px 0 3px var(--scuro);
-    transform: translateY(140%);
-    transition: transform 0.6s var(--molla);
-  }
-  .fluttua.su { transform: none; }
 }
 /* Telefoni: in cima le tre voci si dividono la barra. Quando entra "Domus" lasciano il posto all'hamburger.
    In em e non in px: chi ha ingrandito i testi lo trova anche su schermi un po' più larghi */

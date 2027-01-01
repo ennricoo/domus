@@ -71,8 +71,7 @@ La pagina iniziale mostra al massimo 4 pezzi per collezione, poi compare il link
 
 ### Che cosa succede quando si tocca una borsa
 
-- **Nella pagina iniziale** la borsa entra nel percorso, già scelta, e la pagina scende lì. I pezzi con `"percorso": false` aprono la scheda.
-- **In Collezioni e in Filati**, toccando una borsa, si apre la scheda (`src/componenti/Scheda.vue`): nome, materiale della foto, altri materiali possibili e colori, solo da guardare, il bottone "Compila la richiesta" e, sotto, "oppure scrivimi direttamente", che apre la chat WhatsApp vuota. Il bottone porta al percorso della pagina iniziale con la borsa già scelta: colore e filo si decidono solo lì (`richiedi` in `src/lib/percorso.js`).
+- **Nella pagina iniziale, in Collezioni e in Filati**, toccando una borsa, si apre la scheda (`src/componenti/Scheda.vue`): nome, materiale della foto, altri materiali possibili e colori, solo da guardare, il bottone "Compila la richiesta" e, sotto, "oppure scrivimi direttamente", che apre la chat WhatsApp vuota. Il bottone porta al percorso della pagina iniziale con la borsa già scelta: colore e filo si decidono solo lì (`richiedi` in `src/lib/percorso.js`).
 - **"Fammi una domanda"**, in fondo a ogni pagina, e "Contattami", nel menu, aprono la chat WhatsApp senza messaggio già scritto. "Richiedi la tua borsa" nella prima schermata porta invece al percorso guidato (`vaiAlPercorso` in `src/lib/percorso.js`). Il testo della fascia sta in `src/componenti/Piede.vue`.
 
 ### Il percorso "Creiamo la tua prossima borsetta"
@@ -135,7 +134,7 @@ A ogni pubblicazione si creano da soli `sitemap.xml` (tutte le pagine e le foto)
 Per farsi trovare prima, una volta sola:
 
 1. Apri [Google Search Console](https://search.google.com/search-console) e aggiungi `https://www.madebydomus.com` come "Prefisso URL".
-2. Per la verifica scegli "File HTML", metti il file in `public/` e pubblica.
+2. Per la verifica scegli "File HTML", metti il file in `public/` e pubblica. Il file c'è già (`googlebdcddfb11562b38f.html`) e non va cancellato, nemmeno dopo la verifica.
 3. In "Sitemap" scrivi `sitemap.xml` e invia.
 
 ## Copia delle foto
@@ -143,6 +142,22 @@ Per farsi trovare prima, una volta sola:
 La cartella `foto-originali` resta solo sul tuo computer: conservane una copia.
 
 ## Novità
+
+### Update 1.3.1 (1 gennaio 2027)
+
+**Scegliere e richiedere una borsa**
+
+- Nella pagina iniziale, toccando una borsa si apre la sua scheda, la stessa di Collezioni e Filati. Prima si finiva subito nel percorso: ora ci si arriva da "Compila la richiesta", con la borsa già scelta.
+- Sulle borse della pagina iniziale c'è scritto "Scopri" al posto di "La voglio".
+
+**Telefono**
+
+- Tolto da tutte le pagine il bottone fisso in basso "Richiedi la tua borsa". Su alcuni telefoni, come il Galaxy A55, ne spuntava la parte alta anche quando doveva restare nascosto.
+
+**Google**
+
+- I titoli delle collezioni con almeno una borsa cominciano con "Borse all'uncinetto", per esempio "Borse all'uncinetto Estate 2026".
+- Aggiunto in `public/` il file di verifica di Google Search Console.
 
 ### Update 1.3 (1 gennaio 2027)
 

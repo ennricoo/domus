@@ -53,7 +53,7 @@ export async function richiedi(router, pezzo, colore = '') {
   else scegliBorsa(pezzo)
   return vaiAlPercorso(router)
 }
-// "Richiedi la tua borsa" della prima schermata e del bottone fisso sui telefoni: porta al percorso, al punto in cui era rimasto
+// "Richiedi la tua borsa" della prima schermata: porta al percorso, al punto in cui era rimasto
 export async function vaiAlPercorso(router) {
   if (router.currentRoute.value.name === 'home') scendi('#percorso')
   else await router.push({ path: '/', query: { a: 'percorso' } })

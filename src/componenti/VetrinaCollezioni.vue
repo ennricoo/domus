@@ -2,12 +2,11 @@
 // Le collezioni dell'anno in una sola fascia: si cambia con le linguette, e cambiano colori e animazione.
 // Le borse stanno a ventaglio. Quella sotto al mouse viene avanti in 3D e si inclina seguendo il cursore; le altre si scostano e vanno in ombra.
 // Sul telefono succede scorrendo: viene avanti quella al centro. Se il pezzo è uno solo sta in grande, con il suo materiale.
-// Toccando una borsa si scende al percorso, con quel modello già scelto. Chi nel percorso non c'è apre la sua scheda.
+// Toccando una borsa si apre la sua scheda, la stessa delle Collezioni: da lì si va al percorso, con quel modello già scelto.
 import { computed, nextTick, onBeforeUnmount, ref } from 'vue'
 import gsap from 'gsap'
 import { annoNuovo, gomitolo, misureGomitolo, nuove } from '../lib/dati'
-import { calma, scendi } from '../lib/movimento'
-import { borse, scegliBorsa } from '../lib/percorso'
+import { calma } from '../lib/movimento'
 import { livello } from '../lib/potenza'
 import { apriScheda } from '../lib/prenota'
 import { coloriDi } from '../lib/colori'
@@ -60,12 +59,6 @@ const posa = (i) => {
 }
 onBeforeUnmount(() => mosse.forEach((m) => m && gsap.killTweensOf([...m.li.querySelectorAll('.piano, .foto img')])))
 
-function prendi(p) {
-  if (!borse.includes(p)) return apriScheda(p)
-  scegliBorsa(p)
-  scendi('#percorso')
-}
-
 async function scorri(k) {
   const i = nuove.indexOf(c.value)
   attiva.value = nuove[(i + k + nuove.length) % nuove.length].id
@@ -95,7 +88,7 @@ function scegli(id, e) {
       <div id="pannello-collezione" role="tabpanel" :aria-labelledby="`l-${c.id}`">
         <ul v-if="visibili.length > 1" ref="fila" :key="c.id" class="pezzi" :class="{ scelta: davanti >= 0 }" :style="{ '--n': visibili.length }" @pointermove="segui" @pointerleave="porta(-1)">
           <li v-for="(p, i) in visibili" :key="p.chiave" :class="{ davanti: i === davanti }" :style="posa(i)">
-            <button class="carta" :aria-label="`Scegli ${p.nome}, ${p.tipo}`" @focus="daTastiera(i, $event)" @blur="porta(-1)" @click="prendi(p)">
+            <button class="carta" :aria-label="`Apri la scheda di ${p.nome}, ${p.tipo}`" @focus="daTastiera(i, $event)" @blur="porta(-1)" @click="apriScheda(p)">
               <span class="corpo"><span class="piano">
                 <span class="foto">
                   <Foto v-if="!rotte.has(p.chiave)" :misure="p.misure" sizes="(max-width: 899px) 66vw, 400px"><img :src="p.piccola" :srcset="p.misure.jpg" sizes="(max-width: 899px) 66vw, 400px" :alt="p.alt" :style="{ objectPosition: p.fuoco }" loading="lazy" decoding="async" @error="rotte.add(p.chiave)" /></Foto>
@@ -104,7 +97,7 @@ function scegli(id, e) {
                 <span class="ombra" />
                 <i v-if="p.fotoAI">Sfondo modificato con AI</i>
                 <span class="etichetta">{{ p.nome }}</span>
-                <span class="vai">La voglio</span>
+                <span class="vai">Scopri</span>
               </span></span>
             </button>
           </li>
@@ -132,7 +125,7 @@ function scegli(id, e) {
 li { position: relative; flex: 1 1 0; animation: arriva 0.75s var(--molla) calc(var(--i) * 0.08s) backwards; }
 @keyframes arriva { from { transform: translateY(90px) rotate(8deg) scale(0.8); opacity: 0; } }
 .carta { display: block; width: 100%; aspect-ratio: 4 / 5; border-radius: var(--a-grande); }
-/* Tre strati: il corpo prende la posa, il piano si inclina col cursore, e sopra galleggiano il nome e "La voglio" */
+/* Tre strati: il corpo prende la posa, il piano si inclina col cursore, e sopra galleggiano il nome e "Scopri" */
 .corpo, .piano { display: block; position: relative; width: 100%; height: 100%; transform-style: preserve-3d; pointer-events: none; }
 .corpo { transition: transform 0.65s cubic-bezier(0.22, 1.12, 0.36, 1); }
 .foto { position: absolute; inset: 0; overflow: hidden; border-radius: var(--a-grande); box-shadow: 0 10px 24px -8px rgb(30 10 8 / 0.45); transition: box-shadow 0.4s; } /* l'ombra stacca dal fondo anche le foto dello stesso colore */
@@ -179,7 +172,7 @@ article.uno { margin-top: var(--aria); animation: arriva 0.75s var(--molla) back
   .pezzi { --l: min(70vw, clamp(200px, 48svh, 340px)); gap: 0; max-width: none; overflow: auto hidden; scroll-snap-type: x mandatory; scrollbar-width: none; margin: 4px calc(-1 * var(--bordi)) -24px; padding: 26px calc(50% - var(--l) / 2) 50px; }
   li { flex: 0 0 var(--l); scroll-snap-align: center; }
   .corpo, .piano { transform-style: flat; } /* qui i livelli 3D dentro alla carta non servono: ogni carta è un'immagine sola da muovere */
-  /* Il nome è una scritta sulla foto, scurita in basso per leggerla; l'unico bottone è "La voglio", sulla stessa riga */
+  /* Il nome è una scritta sulla foto, scurita in basso per leggerla; l'unico bottone è "Scopri", sulla stessa riga */
   .foto::after { content: ''; position: absolute; inset: 55% 0 0; background: linear-gradient(transparent, rgb(40 14 10 / 0.82)); }
   .etichetta { display: grid; align-content: center; left: 18px; min-height: 40px; max-width: calc(100% - 148px); padding: 0; line-height: 1.1; text-align: left; background: none; color: var(--panna); }
   .vai { left: auto; right: 14px; opacity: 1; transform: none; }
@@ -202,7 +195,7 @@ article.uno { margin-top: var(--aria); animation: arriva 0.75s var(--molla) back
   100% { transform: perspective(800px) translate3d(27%, 0, -230px) rotateY(58deg); }
 }
 @keyframes ombra { 0%, 100% { opacity: 0.6; } 46%, 54% { opacity: 0; } }
-/* Dispositivi lenti o movimento ridotto: niente 3D, compare solo "La voglio" */
+/* Dispositivi lenti o movimento ridotto: niente 3D, compare solo "Scopri" */
 .leggero-2 .corpo, .leggero-2 .ombra, .leggero-3 .corpo, .leggero-3 .ombra, .leggero-3 li, .leggero-3 .uno { animation: none; }
 .leggero-3 .corpo { transform: none; transition: none; }
 @media (prefers-reduced-motion: reduce) {

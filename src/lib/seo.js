@@ -13,7 +13,8 @@ export function elencoPagine({ sito, collezioni, tessuti }) {
       percorso: `collezioni/${c.id}/`,
       sopra: 'collezioni/',
       nome: `${c.nome} ${c.anno}`,
-      titolo: di(`${c.nome} ${c.anno} all'uncinetto`),
+      // Chi cerca scrive "borse all'uncinetto": la parola entra da sola, tranne dove di borse non ce n'è, come negli accessori invernali
+      titolo: di(c.pezzi.some((p) => p.percorso !== false) ? `Borse all'uncinetto ${c.nome} ${c.anno}` : `${c.nome} ${c.anno} all'uncinetto`),
       descrizione: `${c.testo} Fatto a mano all'uncinetto: ${elenco(c.pezzi.map((p) => p.nome))}.`,
       foto: c.pezzi.map((p) => `foto/${c.id}/${p.foto}.webp`),
     })),
